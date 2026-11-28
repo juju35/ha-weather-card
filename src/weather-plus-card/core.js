@@ -72,6 +72,13 @@ export const wxPlacePill = (head, row, ground) => {
   }
 };
 
+// An illuminance in its sensor's unit, lux from 1 000 in klx (1 decimal under 100 klx): "850 lx", "45.2 klx".
+export function wxFmtLux(fmt, { v, unit }) {
+  const u = unit || "lx";
+  if (u.toLowerCase() === "lx" && Math.abs(v) >= 1000) return `${wxFmtNum(fmt, v / 1000, Math.abs(v) < 100000 ? 1 : 0)} klx`;
+  return `${wxFmtNum(fmt, v, u.toLowerCase() === "klx" && Math.abs(v) < 100 ? 1 : 0)} ${u}`;
+}
+
 export const wxEntIds = (ent) => [...Object.values(ent), ...Object.values(ent.air || {}), ...Object.values(ent.wind || {})].flat().filter((id) => typeof id === "string");
 
 // Runs `write` (which replaces the markup under `scope`) keeping what the viewer was doing: the scroll of `scope`, of
@@ -737,6 +744,18 @@ export class WeatherPlusCard extends WxElement {
     return { items, level, entity: risk != null ? ent.pollen_risk : items[0]?.entity, tomorrow: ahead ? wxPollenLevel(ahead.state, ahead.attributes) : null };
   }
 
+  // A weather station's illuminance and solar radiation (#80), in their sensor's unit: lux past 1 000 read in klx.
+  _lightModel(ent) {
+    const read = (id) => {
+      const st = this._st(id);
+      const v = wxNum(st);
+      return v == null ? null : { v, unit: st.attributes.unit_of_measurement || "", entity: id };
+    };
+    const lux = read(ent.illuminance);
+    const irr = read(ent.irradiance);
+    return lux || irr ? { lux, irr } : null;
+  }
+
   // `wide`: the full screen detail, which shows more hours and days.
   _model(wide = false) {
     const hass = this._hass;
@@ -828,6 +847,7 @@ export class WeatherPlusCard extends WxElement {
       moon: this._moonModel(ent),
       totals: this._rainTotals(ent, fc.hourly || [], a.precipitation_unit || "mm"),
       clouds: this._num(ent.cloud_cover) ?? wxNumber(a.cloud_coverage),
+      light: this._lightModel(ent),
       trend: this._trend?.id === (ent.pressure || ent.weather) ? this._trend : null,
       sunTimes: this._astro()?.sun || null,
       wind: this._windModel(ent),
@@ -1071,6 +1091,11 @@ export class WeatherPlusCard extends WxElement {
     }
     if (m.clouds != null) out.push(wxChip("mdi:cloud-percent-outline", this._t("clouds_n", { v: wxFmtNum(m.fmt, m.clouds, 0) }), { title: this._t("cloud_cover"), more: m.ent.cloud_cover }));
     if (m.uv) out.push(wxChip("mdi:sun-wireless-outline", this._t("uv_n", { v: wxFmtNum(m.fmt, m.uv.v, 0) }), { color: WX_UV[m.uv.level].color, cls: "tint", more: m.uv.entity, title: this._t(`uv_${m.uv.level}`) }));
+    if (m.light?.lux) out.push(wxChip("mdi:brightness-5", wxFmtLux(m.fmt, m.light.lux), { title: this._t("illuminance"), more: m.light.lux.entity }));
+    if (m.light?.irr) {
+      const { v, unit, entity } = m.light.irr;
+      out.push(wxChip("mdi:sun-angle-outline", `${wxFmtNum(m.fmt, v, 0)} ${unit || "W/m²"}`, { title: this._t("solar_radiation"), more: entity }));
+    }
     if (m.pollen?.level >= 1) {
       out.push(
         wxChip("mdi:flower-pollen", this._t("pollen_chip", { v: this._t(`pl_${m.pollen.level}`).toLowerCase() }), {

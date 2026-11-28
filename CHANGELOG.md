@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0 - 2026-11-28
+
+### Features
+- A weather station's outdoor illuminance and solar radiation (#80): two chips in the weather now, next to the UV index — the illuminance in its sensor's unit (lux, in klx past 1 000: *45.2 klx*), the solar radiation in W/m² — shown only when a sensor gives them; a click opens the sensor. They are detected by their *illuminance* / *irradiance* device class or their name (an illuminance sensor only on the weather entity's device or named as outdoor or a station, so an indoor motion sensor's lux is left out), or set with the new `illuminance` and `irradiance` roles of `entities`, which the editor also picks in its *Weather station* group.
+
 ## 1.16.7 - 2026-11-24
 
 ### Fixes
