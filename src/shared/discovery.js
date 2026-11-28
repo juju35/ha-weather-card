@@ -73,6 +73,23 @@ export const WX_ROLES = {
     need: (st) => ["atmospheric_pressure", "pressure"].includes(st.attributes.device_class),
   },
   lightning_distance: { keys: ["lightning_distance"], id: /lightning_distance|distance_(de_la_)?foudre|distance_eclair/ },
+  // A local weather station's light (Ecowitt, Netatmo, WeatherFlow, Davis…, #80): the outdoor illuminance only, so an
+  // indoor motion sensor's lux is left out (see `station`), and the solar radiation.
+  illuminance: {
+    keys: ["illuminance"],
+    id: /illuminance|luminosite|eclairement|light_?(intensity|level)|(^|_)lux$/,
+    not: /forecast|prevision|(^|_)(max|min|daily)(_|$)|_j_?\d/,
+    station: true,
+    need: (st) => st.attributes.device_class === "illuminance" || /^(k?lx|lux)$/i.test(st.attributes.unit_of_measurement || ""),
+    test: (st) => st.attributes.device_class === "illuminance",
+  },
+  irradiance: {
+    keys: ["irradiance", "solar_radiation"],
+    id: /irradiance|solar_?radiation|rayonnement(_solaire)?|radiation_solaire|ensoleillement|(^|_)solar_?rad$/,
+    not: /forecast|prevision|(^|_)(max|min|daily)(_|$)|_j_?\d/,
+    need: (st) => st.attributes.device_class === "irradiance" || /w\/m(2|²)/i.test(st.attributes.unit_of_measurement || ""),
+    test: (st) => st.attributes.device_class === "irradiance",
+  },
   aqi: {
     keys: ["aqi"],
     id: /(^|_)aqi$|air_quality_index|qualite_globale|indice_atmo/,
@@ -130,9 +147,16 @@ export function wxSensors(hass) {
     .sort();
 }
 
+// The words of a weather station or of an outdoor sensor, for the roles an indoor sensor shares (`station`).
+export const WX_STATION = /outdoor|outside|exterieu?r|exterior|(^|_)ext($|_)|garden|jardin|balcon|terrasse|weather|meteo|station|ecowitt|netatmo|tempest|weatherflow|davis|ambient|(^|_)w[hs]\d{2,}|pyranomet|solar/;
+
 export function wxFindRole(hass, role, sensors, near, roles = WX_ROLES) {
   const m = roles[role];
-  const ok = (id) => !m.not?.test(id) && (!m.need || (hass.states[id] && m.need(hass.states[id])));
+  const outdoor = (id) => near.has(id) || WX_STATION.test(`${id.split(".")[1]} ${wxNorm(hass.states[id]?.attributes.friendly_name)}`);
+  const ok = (id) =>
+    !m.not?.test(id) &&
+    (!m.need || (hass.states[id] && m.need(hass.states[id]))) &&
+    (!m.station || outdoor(id));
   const pick = (list) => list.find((id) => near.has(id)) || list[0];
   const tk = m.keys ? sensors.filter((id) => ok(id) && m.keys.includes(hass.entities?.[id]?.translation_key)) : [];
   if (tk.length) return pick(tk);
@@ -198,14 +222,16 @@ export function wxResolve(hass, weatherId, over = {}, { wind = false } = {}) {
   if (wind) {
     const w = {};
     for (const role of Object.keys(WX_WIND_ROLES)) {
-      const id = over?.[role] || wxFindRole(hass, role, sensors.filter((x) => x.startsWith("sensor.")), near, WX_WIND_ROLES);
+      const id = over?.[role] === false ? undefined : over?.[role] || wxFindRole(hass, role, sensors.filter((x) => x.startsWith("sensor.")), near, WX_WIND_ROLES);
       if (id) w[role.slice(5)] = id;
     }
     ent.wind = w;
   }
   for (const [k, v] of Object.entries(over || {})) {
     if (v == null || v === "" || k in WX_WIND_ROLES) continue;
-    if (k === "pollen") ent[k] = [].concat(v);
+    // `false` turns a role off: the detected sensor is not used (#80, to hide a chip).
+    if (v === false) ent[k] = k === "pollen" ? [] : k === "air" ? {} : undefined;
+    else if (k === "pollen") ent[k] = [].concat(v);
     else if (k === "air" && typeof v === "object") ent.air = { ...ent.air, ...v };
     else ent[k] = v;
   }

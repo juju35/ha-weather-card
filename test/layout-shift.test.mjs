@@ -89,3 +89,25 @@ test("state updates: nothing moves for another entity, the card's own entities a
   assert.match(val, /17[.,]1/);
   await page.close();
 });
+
+// A weather station's illuminance changes on nearly every reading (#80): its chip is patched in place.
+const LIGHT = {
+  "sensor.ws90_illuminance": { state: "45230", device_class: "illuminance", unit_of_measurement: "lx" },
+  "sensor.ws90_solar_radiation": { state: "612", device_class: "irradiance", unit_of_measurement: "W/m²" },
+};
+const READING = `const l = hass.states["sensor.ws90_illuminance"], r = hass.states["sensor.ws90_solar_radiation"];
+  return { ...hass, states: { ...hass.states, "sensor.ws90_illuminance": { ...l, state: String(46000 + i * 150) }, "sensor.ws90_solar_radiation": { ...r, state: String(620 + i) } } };`;
+
+test("state updates: the station's light readings are patched into their chips", { skip }, async () => {
+  const page = await harness.openPage(browser, { width: 400, now: harness.DAY });
+  await harness.addCards(page, [{ tag: "weather-plus-card", config: {}, hass: mock.mockHass("en", LIGHT, harness.DAY) }]);
+  await page.waitForTimeout(400);
+  const [c] = await run(page, READING);
+  assert.equal(c.removed, 0, "no node is replaced");
+  assert.equal(c.heights.length, 1, `its height holds (${c.heights})`);
+  const texts = await page.evaluate(() =>
+    [...document.querySelector("weather-plus-card").shadowRoot.querySelectorAll(".chip.light .ct")].map((x) => x.textContent),
+  );
+  assert.deepEqual(texts, ["47.1 klx", "627 W/m²"]);
+  await page.close();
+});

@@ -72,6 +72,14 @@ export const wxPlacePill = (head, row, ground) => {
   }
 };
 
+// An illuminance in its sensor's unit, lux (lx) from 1 000 in klx (1 decimal under 100 klx): "850 lx", "45.2 klx".
+export function wxFmtLux(fmt, { v, unit }) {
+  const u = unit || "lx";
+  // "lux", the word some integrations write, reads as lx.
+  if (/^(lx|lux)$/i.test(u) && Math.abs(v) >= 1000) return `${wxFmtNum(fmt, v / 1000, Math.abs(v) < 100000 ? 1 : 0)} klx`;
+  return `${wxFmtNum(fmt, v, u.toLowerCase() === "klx" && Math.abs(v) < 100 ? 1 : 0)} ${u}`;
+}
+
 export const wxEntIds = (ent) => [...Object.values(ent), ...Object.values(ent.air || {}), ...Object.values(ent.wind || {})].flat().filter((id) => typeof id === "string");
 
 // Runs `write` (which replaces the markup under `scope`) keeping what the viewer was doing: the scroll of `scope`, of
@@ -404,6 +412,26 @@ export class WeatherPlusCard extends WxElement {
     }
   }
 
+  // Writes the station's illuminance and solar radiation into their chips, on the card and the full screen detail.
+  _patchLight(light) {
+    if (!light) return;
+    const texts = this._lightTexts(light);
+    for (const root of [this.shadowRoot, this._popup?.shadowRoot]) {
+      for (const [k, x] of [
+        ["lux", light.lux],
+        ["irr", light.irr],
+      ]) {
+        if (!x) continue;
+        // The text node itself, so that no node is replaced (as the wind's speed).
+        for (const el of root?.querySelectorAll?.(`.chip.light[data-more="${x.entity}"] .ct`) || []) {
+          if (el.firstChild?.nodeType === 3) {
+            if (el.firstChild.data !== texts[k]) el.firstChild.data = texts[k];
+          } else wxSetText(el, texts[k]);
+        }
+      }
+    }
+  }
+
   // ── Pressure trend over 3 hours, from the recorder's history (fetched every 15 minutes) ──
   _fetchTrend(id) {
     if (!id || !this._hass.callApi || (this._trendFor === id && Date.now() - this._trendAt < 15 * 60000)) return;
@@ -464,7 +492,11 @@ export class WeatherPlusCard extends WxElement {
     // sun.sun: only what the card shows of it. Its elevation and azimuth change every few minutes and would rebuild
     // the card (restarting every animation) for nothing.
     // The station's wind is left out: it changes every minute, and the rose is patched in place (_patchWind).
-    const windIds = new Set(Object.values(ent.wind || {}));
+    // The station's light too (#80): its illuminance changes on nearly every reading; only a chip showing, hiding or
+    // changing unit rebuilds, its value is patched in place (_patchLight).
+    const windIds = new Set([...Object.values(ent.wind || {}), ent.illuminance, ent.irradiance].filter(Boolean));
+    const light = this._lightModel(ent);
+    const lightSig = light && [light.lux?.unit ?? null, light.irr?.unit ?? null];
     const states = wxEntIds(ent).filter((id) => !windIds.has(id)).map((id) => {
       const s = hass.states[id];
       if (!s) return null;
@@ -478,11 +510,12 @@ export class WeatherPlusCard extends WxElement {
     // (restarting every animation); the sun moves along its arc and the rain counts down in place.
     const rain = this._rainModel(ent);
     const rainSig = rain && [rain.raining, rain.next != null];
-    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, states]);
+    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, states]);
     if (sig === this._sig) {
       this._patchSun(this._sunModel(ent));
       this._patchRain(rain);
       this._patchWind(ent);
+      this._patchLight(light);
       return;
     }
     this._sig = sig;
@@ -737,6 +770,23 @@ export class WeatherPlusCard extends WxElement {
     return { items, level, entity: risk != null ? ent.pollen_risk : items[0]?.entity, tomorrow: ahead ? wxPollenLevel(ahead.state, ahead.attributes) : null };
   }
 
+  // A weather station's illuminance and solar radiation (#80), in their sensor's unit: lux past 1 000 read in klx.
+  _lightModel(ent) {
+    const read = (id) => {
+      const st = this._st(id);
+      const v = wxNum(st);
+      return v == null ? null : { v, unit: st.attributes.unit_of_measurement || "", entity: id };
+    };
+    const lux = read(ent.illuminance);
+    const irr = read(ent.irradiance);
+    return lux || irr ? { lux, irr } : null;
+  }
+
+  _lightTexts({ lux, irr }) {
+    const fmt = this._fmtLang();
+    return { lux: lux ? wxFmtLux(fmt, lux) : null, irr: irr ? `${wxFmtNum(fmt, irr.v, 0)} ${irr.unit || "W/m²"}` : null };
+  }
+
   // `wide`: the full screen detail, which shows more hours and days.
   _model(wide = false) {
     const hass = this._hass;
@@ -828,6 +878,7 @@ export class WeatherPlusCard extends WxElement {
       moon: this._moonModel(ent),
       totals: this._rainTotals(ent, fc.hourly || [], a.precipitation_unit || "mm"),
       clouds: this._num(ent.cloud_cover) ?? wxNumber(a.cloud_coverage),
+      light: this._lightModel(ent),
       trend: this._trend?.id === (ent.pressure || ent.weather) ? this._trend : null,
       sunTimes: this._astro()?.sun || null,
       wind: this._windModel(ent),
@@ -1071,6 +1122,11 @@ export class WeatherPlusCard extends WxElement {
     }
     if (m.clouds != null) out.push(wxChip("mdi:cloud-percent-outline", this._t("clouds_n", { v: wxFmtNum(m.fmt, m.clouds, 0) }), { title: this._t("cloud_cover"), more: m.ent.cloud_cover }));
     if (m.uv) out.push(wxChip("mdi:sun-wireless-outline", this._t("uv_n", { v: wxFmtNum(m.fmt, m.uv.v, 0) }), { color: WX_UV[m.uv.level].color, cls: "tint", more: m.uv.entity, title: this._t(`uv_${m.uv.level}`) }));
+    if (m.light) {
+      const texts = this._lightTexts(m.light);
+      if (m.light.lux) out.push(wxChip("mdi:brightness-5", texts.lux, { cls: "light", title: this._t("illuminance"), more: m.light.lux.entity }));
+      if (m.light.irr) out.push(wxChip("mdi:sun-angle-outline", texts.irr, { cls: "light", title: this._t("solar_radiation"), more: m.light.irr.entity }));
+    }
     if (m.pollen?.level >= 1) {
       out.push(
         wxChip("mdi:flower-pollen", this._t("pollen_chip", { v: this._t(`pl_${m.pollen.level}`).toLowerCase() }), {

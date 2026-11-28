@@ -1717,3 +1717,75 @@ test("standalone section: the mini card keeps its header and its weather now; th
   assert.ok(!/show_header|show_current/.test(names("weather-plus-mini-card")));
   assert.deepEqual(JSON.parse(JSON.stringify(lib.wxCleanConfig({ show_header: true, show_current: false }, { show_header: true, show_current: true }))), { show_current: false });
 });
+
+// ── A weather station's illuminance and solar radiation (#80) ───────────────
+const LIGHT = {
+  "sensor.living_room_motion_illuminance": { state: "320", device_class: "illuminance", unit_of_measurement: "lx" },
+  "sensor.ws90_illuminance": { state: "45230", device_class: "illuminance", unit_of_measurement: "lx" },
+  "sensor.ws90_solar_radiation": { state: "612.4", device_class: "irradiance", unit_of_measurement: "W/m²" },
+};
+
+test("light: the station's illuminance and solar radiation, an indoor lux sensor left out", () => {
+  const ent = lib.wxResolve(makeHass("en", LIGHT), "weather.paris");
+  assert.equal(ent.illuminance, "sensor.ws90_illuminance");
+  assert.equal(ent.irradiance, "sensor.ws90_solar_radiation");
+  const indoor = makeHass("en", { "sensor.living_room_motion_illuminance": LIGHT["sensor.living_room_motion_illuminance"] });
+  assert.equal(lib.wxResolve(indoor, "weather.paris").illuminance, undefined);
+  // Set by hand, any lux sensor is used.
+  assert.equal(lib.wxResolve(indoor, "weather.paris", { illuminance: "sensor.living_room_motion_illuminance" }).illuminance, "sensor.living_room_motion_illuminance");
+});
+
+test("light: chips in the weather now, lux past 1 000 in klx, none without a sensor", () => {
+  const out = html(card({}, makeHass("en", LIGHT)));
+  assert.match(out, /data-more="sensor\.ws90_illuminance"[^>]*>.*?45\.2 klx/);
+  assert.match(out, /data-more="sensor\.ws90_solar_radiation"[^>]*>.*?612 W\/m²/);
+  const low = html(card({}, makeHass("en", { "sensor.ws90_illuminance": { state: "850", device_class: "illuminance", unit_of_measurement: "lx" } })));
+  assert.match(low, />850 lx</);
+  assert.ok(!/klx|W\/m²/.test(html(card())));
+  const off = html(card({}, makeHass("en", { ...LIGHT, "sensor.ws90_illuminance": { state: "unavailable", device_class: "illuminance", unit_of_measurement: "lx" } })));
+  assert.ok(!/ws90_illuminance/.test(off));
+});
+
+test("light: the editor picks both sensors under entities", () => {
+  const editor = lib.document.createElement("weather-plus-card-editor");
+  editor.setConfig({});
+  editor.hass = makeHass();
+  const group = editor._schema("en").find((s) => s.type === "expandable" && s.name === "entities");
+  assert.equal(JSON.stringify(group.schema.map((s) => [s.name, s.selector.entity.device_class])), JSON.stringify([["illuminance", "illuminance"], ["irradiance", "irradiance"]]));
+  assert.equal(group.title, "Weather station");
+});
+
+test("light: a new reading does not rebuild the card, a chip showing or hiding does", () => {
+  const h = makeHass("en", LIGHT);
+  const el = card({}, h);
+  let renders = 0;
+  const render = el._render.bind(el);
+  el._render = () => {
+    renders++;
+    render();
+  };
+  const set = (id, state) => {
+    h.states = { ...h.states, [id]: { ...h.states[id], state } };
+    el.hass = h;
+  };
+  for (const v of ["45000", "45900", "47310"]) set("sensor.ws90_illuminance", v);
+  set("sensor.ws90_solar_radiation", "640");
+  // No rebuild: the chips are patched in place (checked in a browser by layout-shift.test.mjs).
+  assert.equal(renders, 0);
+  set("sensor.ws90_illuminance", "unavailable");
+  assert.equal(renders, 1);
+  assert.ok(!/klx/.test(html(el)));
+});
+
+test("light: lux written as a word, a role turned off with false", () => {
+  const h = makeHass("en", { ...LIGHT, "sensor.ws90_illuminance": { state: "12500", device_class: "illuminance", unit_of_measurement: "lux" } });
+  assert.match(html(card({}, h)), />12\.5 klx</);
+  const ent = lib.wxResolve(h, "weather.paris", { illuminance: false, pollen: false, uv: false });
+  assert.equal(ent.illuminance, undefined);
+  assert.equal(ent.uv, undefined);
+  assert.equal(ent.pollen.length, 0);
+  assert.equal(ent.irradiance, "sensor.ws90_solar_radiation");
+  const out = html(card({ entities: { illuminance: false } }, h));
+  assert.ok(!/klx/.test(out) && /W\/m²/.test(out));
+  assert.equal(JSON.stringify(lib.wxCleanConfig({ entities: { illuminance: false, uv: "" } }, {}).entities), '{"illuminance":false}');
+});

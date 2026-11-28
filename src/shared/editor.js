@@ -37,6 +37,17 @@ export class WxCardEditor extends HTMLElement {
         selector: { select: { multiple: true, reorder: true, mode: "list", options: WX_SECTIONS_ALL.map((s) => ({ value: s, label: wxT(lang, `s_${s}`) })) } },
       },
       { name: "warning_entities", selector: { entity: { multiple: true, domain: ["sensor", "binary_sensor"] } } },
+      // A weather station's light (#80): two roles of `entities`, picked here too, detected when left empty.
+      {
+        name: "entities",
+        type: "expandable",
+        title: wxT(lang, "ed_station"),
+        icon: "mdi:weather-sunny",
+        schema: [
+          { name: "illuminance", selector: { entity: { domain: "sensor", device_class: "illuminance" } } },
+          { name: "irradiance", selector: { entity: { domain: "sensor", device_class: "irradiance" } } },
+        ],
+      },
       {
         type: "grid",
         name: "",
@@ -155,7 +166,8 @@ export function wxCleanConfig(value, defaults, type) {
     if (v === "" || v == null || same || (Array.isArray(v) && !v.length && !(k in defaults))) delete out[k];
   }
   if (out.entities && typeof out.entities === "object" && !Array.isArray(out.entities)) {
-    const e = Object.fromEntries(Object.entries(out.entities).filter(([, v]) => v && (!Array.isArray(v) || v.length)));
+    // `false` stays: it turns a detected role off.
+    const e = Object.fromEntries(Object.entries(out.entities).filter(([, v]) => v === false || (v && (!Array.isArray(v) || v.length))));
     if (Object.keys(e).length) out.entities = e;
     else delete out.entities;
   }
