@@ -80,7 +80,7 @@ export const WX_ROLES = {
     id: /illuminance|luminosite|eclairement|light_?(intensity|level)|(^|_)lux$/,
     not: /forecast|prevision|(^|_)(max|min|daily)(_|$)|_j_?\d/,
     station: true,
-    need: (st) => st.attributes.device_class === "illuminance" || /^k?lx$/i.test(st.attributes.unit_of_measurement || ""),
+    need: (st) => st.attributes.device_class === "illuminance" || /^(k?lx|lux)$/i.test(st.attributes.unit_of_measurement || ""),
     test: (st) => st.attributes.device_class === "illuminance",
   },
   irradiance: {
@@ -222,14 +222,16 @@ export function wxResolve(hass, weatherId, over = {}, { wind = false } = {}) {
   if (wind) {
     const w = {};
     for (const role of Object.keys(WX_WIND_ROLES)) {
-      const id = over?.[role] || wxFindRole(hass, role, sensors.filter((x) => x.startsWith("sensor.")), near, WX_WIND_ROLES);
+      const id = over?.[role] === false ? undefined : over?.[role] || wxFindRole(hass, role, sensors.filter((x) => x.startsWith("sensor.")), near, WX_WIND_ROLES);
       if (id) w[role.slice(5)] = id;
     }
     ent.wind = w;
   }
   for (const [k, v] of Object.entries(over || {})) {
     if (v == null || v === "" || k in WX_WIND_ROLES) continue;
-    if (k === "pollen") ent[k] = [].concat(v);
+    // `false` turns a role off: the detected sensor is not used (#80, to hide a chip).
+    if (v === false) ent[k] = k === "pollen" ? [] : k === "air" ? {} : undefined;
+    else if (k === "pollen") ent[k] = [].concat(v);
     else if (k === "air" && typeof v === "object") ent.air = { ...ent.air, ...v };
     else ent[k] = v;
   }

@@ -166,7 +166,8 @@ export function wxCleanConfig(value, defaults, type) {
     if (v === "" || v == null || same || (Array.isArray(v) && !v.length && !(k in defaults))) delete out[k];
   }
   if (out.entities && typeof out.entities === "object" && !Array.isArray(out.entities)) {
-    const e = Object.fromEntries(Object.entries(out.entities).filter(([, v]) => v && (!Array.isArray(v) || v.length)));
+    // `false` stays: it turns a detected role off.
+    const e = Object.fromEntries(Object.entries(out.entities).filter(([, v]) => v === false || (v && (!Array.isArray(v) || v.length))));
     if (Object.keys(e).length) out.entities = e;
     else delete out.entities;
   }
