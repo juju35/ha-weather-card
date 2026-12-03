@@ -60,6 +60,11 @@ test("scales: pollen, warnings, drought, rain, UV", () => {
   assert.equal(lib.wxPollenLevel("x", { Libellé: "Moyen" }), 3);
   assert.equal(lib.wxAlertLevel("Orange"), 3);
   assert.equal(lib.wxAlertLevel("Vert"), 1);
+  // Météo-France since Home Assistant 2026.12: English states
+  assert.equal(lib.wxAlertLevel("green"), 1);
+  assert.equal(lib.wxAlertLevel("yellow"), 2);
+  assert.equal(lib.wxAlertLevel("orange"), 3);
+  assert.equal(lib.wxAlertLevel("red"), 4);
   assert.equal(lib.wxAlertLevel("whatever"), null);
   assert.equal(lib.wxDroughtLevel("alerte_renforcee"), 3);
   assert.equal(lib.wxDroughtLevel("Crise"), 4);
@@ -1378,6 +1383,16 @@ test("i18n: Serbian warning pill agrees with the neuter « upozorenje », Cyrill
   assert.equal(pill("sr", red), "Црвено упозорење");
   // The phenomenon chips keep their own adjective.
   assert.match(html(card({}, makeHass("sr-Latn", storm))), /narandžasti/);
+});
+
+test("Météo-France warnings read the same in English (Home Assistant 2026.12) as in French", () => {
+  const fr = { "sensor.75_weather_alert": { state: "Orange", Orages: "Orange", "Vent violent": "Jaune" } };
+  const en = { "sensor.75_weather_alert": { state: "orange", Orages: "orange", "Vent violent": "yellow" } };
+  // The same card but for the ids of its SVG gradients (one per card)
+  const out = (lang, changes) => html(card({}, makeHass(lang, changes))).replace(/wx\d+-/g, "wx-");
+  for (const lang of ["en", "fr"]) assert.equal(out(lang, en), out(lang, fr));
+  const green = { "sensor.75_weather_alert": { state: "green", "Vent violent": "green", Orages: "green" } };
+  assert.equal(out("en", green), out("en", { "sensor.75_weather_alert": { state: "Vert", "Vent violent": "Vert", Orages: "Vert" } }));
 });
 
 test("i18n: the lightning strikes follow each language's plural rules (1, 2, 5, 21, 22)", () => {
