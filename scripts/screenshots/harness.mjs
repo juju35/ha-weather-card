@@ -68,8 +68,14 @@ const pageHtml = (theme, width) => `<!doctype html><html data-theme="${theme}"><
   #root { display: grid; gap: 12px; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); }
 </style></head><body><div id="root"></div></body></html>`;
 
+// --disable-partial-raster: a repaint redraws whole tiles. With partial raster, only the changed area of a tile is
+// redrawn over its previous content, so an anti-aliased edge depended on the frames drawn before (CI timing).
 export const launch = () =>
-  chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox", "--disable-gpu"] } : {});
+  chromium.launch(
+    process.env.CHROMIUM_PATH
+      ? { executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox", "--disable-gpu", "--disable-partial-raster"] }
+      : { args: ["--disable-partial-raster"] },
+  );
 
 // A page with the theme, the stand-ins and the card script, its clock set to `now`.
 // `served`: the card script loaded from a (routed) URL instead of inline, so that it fetches its translation files
