@@ -1804,3 +1804,17 @@ test("light: lux written as a word, a role turned off with false", () => {
   assert.ok(!/klx/.test(out) && /W\/m²/.test(out));
   assert.equal(JSON.stringify(lib.wxCleanConfig({ entities: { illuminance: false, uv: "" } }, {}).entities), '{"illuminance":false}');
 });
+
+test("charter: no filled button — an outline on a see-through face, the full screen close button included", () => {
+  const css = `${lib.WX_STYLES}\n${lib.WX_POPUP_STYLES}`;
+  // Every rule that styles a button of the card (outside of hover), except those posed on the illustrated banner
+  // (frosted face kept), leaves its face see-through.
+  for (const [, sel, body] of css.matchAll(/([^{}]*(?:\.close|\.zoom|\.btn)[^{}]*)\{([^}]*)\}/g)) {
+    if (/:hover|\.banner/.test(sel)) continue;
+    const bg = body.match(/background(?:-color)?:\s*([^;]+)/);
+    if (bg) assert.equal(bg[1].trim(), "transparent", `${sel.trim()} is filled: ${bg[1]}`);
+  }
+  const close = lib.WX_POPUP_STYLES.match(/\.close \{([^}]*)\}/)[1];
+  assert.match(close, /border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
+  assert.match(close, /box-sizing: border-box/);
+});

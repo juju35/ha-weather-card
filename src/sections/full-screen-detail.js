@@ -16,9 +16,10 @@ export const WX_POPUP_STYLES = `
   /* The full screen detail keeps its larger, lighter temperature. */
   .popup .big .val { font-size: 40px; font-weight: 300; }
   .popup .big .val small { font-size: 18px; }
-  .close { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin-left: 4px;
-           background: var(--secondary-background-color, rgba(128,128,128,.12)); color: var(--primary-text-color); }
-  .close:hover { background: color-mix(in srgb, var(--primary-text-color) 14%, transparent); }
+  /* No filled button (ha-* charter): an outline on a see-through face, the same size (border-box). */
+  .close { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin-left: 4px; box-sizing: border-box;
+           background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); color: var(--primary-text-color); }
+  .close:hover { background: color-mix(in srgb, var(--primary-color, #03a9f4) 8%, transparent); border-color: color-mix(in srgb, var(--primary-color, #03a9f4) 40%, transparent); }
   .close:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
   .popup .section { gap: 8px; }
   /* The full screen detail gives the weather scene more room than the card's 120×96 (ratio kept at 1.25). */

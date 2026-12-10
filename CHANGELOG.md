@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.17.2 - 2026-12-10
+
+### Fixes
+- Translations: a card built before its language had loaded (masonry view, a cached view, a cold start of the Home Assistant app) now switches to its language once the file is in, instead of staying in English; a language file that fails to load is fetched again a few times; the language picked in Home Assistant is fetched at once too.
+- The full screen detail's close button is drawn as an outline on a see-through face, like the other buttons of the ha-* cards, instead of a filled disc.
+
 ## 1.17.1 - 2026-12-10
 
 ### Fixes
