@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.1 - 2026-12-10
+
+### Fixes
+- Status pill: a title or a label cut by less than a pixel is now seen — their whole widths are measured from their text (fractional), not from the whole-pixel scroll and client widths.
+
 ## 1.17.0 - 2026-11-28
 
 ### Features
