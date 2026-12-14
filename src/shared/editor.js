@@ -8,9 +8,9 @@ export const WX_SECTIONS = ["alerts", "rain", "hourly", "daily", "air", "uv", "p
 export const WX_SECTIONS_ALL = ["alerts", "rain", "hourly", "daily", "wind", "air", "uv", "pollen", "sun", "moon"];
 export const WX_WIND_HOURS = 24;
 // The wind rose is read (station sensors, history) when a view shows it: the card's sections, or the full screen
-// with popup_all_sections.
-export function wxShowsWind(config) {
-  return (config?.sections || WX_SECTIONS).includes("wind") || (!!config?.popup_all_sections && config.popup !== false);
+// with popup_all_sections — only while it is open (`popupOpen`), so that a card never showing it reads no history.
+export function wxShowsWind(config, popupOpen = true) {
+  return (config?.sections || WX_SECTIONS).includes("wind") || (popupOpen && !!config?.popup_all_sections && config.popup !== false);
 }
 // The full screen's sections: the card's, then with popup_all_sections every other one the card can draw (each left
 // out where nothing feeds it), in the editor's order.

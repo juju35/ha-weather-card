@@ -327,7 +327,7 @@ export class WeatherPlusCard extends WxElement {
   }
 
   _windShown() {
-    return wxShowsWind(this._config);
+    return wxShowsWind(this._config, !!this._popup);
   }
 
   _windHours() {
@@ -1272,10 +1272,14 @@ export class WeatherPlusCard extends WxElement {
     document.body.style.overflow = "hidden";
     document.body.appendChild(host);
     this._popup = host;
+    // A wind rose shown in the full screen only: its sensors are looked up and its history read now.
+    const wind = !wxShowsWind(this._config, false) && wxShowsWind(this._config, true);
+    if (wind) this._ent = null;
     this._applyPause();
     this._popupShown = new Set();
     this._popupParts = null;
     this._renderPopup();
+    if (wind) this._fetchWind(this._entities());
     root.querySelector?.(".close")?.focus?.({ preventScroll: true });
   }
 
@@ -1301,6 +1305,8 @@ export class WeatherPlusCard extends WxElement {
     const host = this._popup;
     this._popup = null;
     this._popupParts = null;
+    // Its wind rose's history is no longer read.
+    if (!wxShowsWind(this._config, false) && wxShowsWind(this._config, true)) this._ent = null;
     host.remove();
     document.removeEventListener("keydown", this._onPopupKey);
     window.removeEventListener?.("popstate", this._onPopupBack);
