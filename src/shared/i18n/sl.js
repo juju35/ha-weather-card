@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Podnaslov",
   ed_popup: "Gumb za celozaslonski način",
   ed_popup_helper: "Gumb zgoraj desno, ki odpre podrobnosti čez cel zaslon",
+  ed_popup_all_sections: "Celozaslonski način: vsi razdelki",
+  ed_popup_all_sections_helper: "Celozaslonski način prikaže tudi razdelke, ki jih ni na kartici, kadar so zanje podatki",
   ed_refresh: "Gumb za osvežitev",
   ed_refresh_helper: "Gumb zgoraj desno, ki od integracij zahteva sveže podatke",
   ed_zoom: "Gumb za podrobnosti",

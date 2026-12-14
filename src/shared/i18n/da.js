@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Undertitel",
   ed_popup: "Knap til fuld skærm",
   ed_popup_helper: "Knap øverst til højre, der åbner detaljerne i fuld skærm",
+  ed_popup_all_sections: "Fuld skærm: alle sektioner",
+  ed_popup_all_sections_helper: "Fuld skærm viser også de sektioner, der ikke er med i kortet, når der er data til dem",
   ed_refresh: "Opdateringsknap",
   ed_refresh_helper: "Knap øverst til højre, der beder integrationerne om friske data",
   ed_zoom: "Detaljeknap",

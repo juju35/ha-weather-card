@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Untertitel",
   ed_popup: "Vollbild-Schaltfläche",
   ed_popup_helper: "Schaltfläche oben rechts, die die Details im Vollbild öffnet",
+  ed_popup_all_sections: "Vollbild: alle Abschnitte",
+  ed_popup_all_sections_helper: "Das Vollbild zeigt auch die nicht in der Karte enthaltenen Abschnitte, sobald Daten dafür vorhanden sind",
   ed_refresh: "Aktualisieren-Schaltfläche",
   ed_refresh_helper: "Schaltfläche oben rechts, die bei den Integrationen aktuelle Daten anfordert",
   ed_zoom: "Detail-Schaltfläche",

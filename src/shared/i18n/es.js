@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Subtítulo",
   ed_popup: "Botón de pantalla completa",
   ed_popup_helper: "Botón arriba a la derecha que abre el detalle en pantalla completa",
+  ed_popup_all_sections: "Pantalla completa: todas las secciones",
+  ed_popup_all_sections_helper: "La pantalla completa muestra también las secciones que no están en la tarjeta, siempre que haya datos para ellas",
   ed_refresh: "Botón actualizar",
   ed_refresh_helper: "Botón arriba a la derecha que pide datos actualizados a las integraciones",
   ed_zoom: "Botón de detalle",

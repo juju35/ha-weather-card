@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Subtitlu",
   ed_popup: "Buton ecran complet",
   ed_popup_helper: "Buton din dreapta sus care deschide detaliile pe tot ecranul",
+  ed_popup_all_sections: "Ecran complet: toate secțiunile",
+  ed_popup_all_sections_helper: "Ecranul complet afișează și secțiunile lipsă din card, ori de câte ori există date pentru ele",
   ed_refresh: "Buton de reîmprospătare",
   ed_refresh_helper: "Buton din dreapta sus care cere integrărilor date actualizate",
   ed_zoom: "Buton de detalii",

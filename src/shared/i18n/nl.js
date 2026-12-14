@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Ondertitel",
   ed_popup: "Knop volledig scherm",
   ed_popup_helper: "Knop rechtsboven die het detail over het hele scherm opent",
+  ed_popup_all_sections: "Volledig scherm: alle secties",
+  ed_popup_all_sections_helper: "Het volledige scherm toont ook de secties die niet in de kaart staan, zodra er gegevens voor zijn",
   ed_refresh: "Knop vernieuwen",
   ed_refresh_helper: "Knop rechtsboven die de integraties om actuele gegevens vraagt",
   ed_zoom: "Knop detail",

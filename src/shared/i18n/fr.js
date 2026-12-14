@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Sous-titre",
   ed_popup: "Bouton plein écran",
   ed_popup_helper: "Bouton en haut à droite qui ouvre le détail sur tout l'écran",
+  ed_popup_all_sections: "Plein écran : toutes les sections",
+  ed_popup_all_sections_helper: "Le plein écran affiche aussi les sections absentes de la carte, dès que des données les alimentent",
   ed_refresh: "Bouton actualiser",
   ed_refresh_helper: "Bouton en haut à droite qui demande des données à jour aux intégrations",
   ed_zoom: "Bouton détail",

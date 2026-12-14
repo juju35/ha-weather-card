@@ -235,6 +235,8 @@ export default {
   ed_show_subtitle: "Subtitle",
   ed_popup: "Full screen button",
   ed_popup_helper: "Button at the top right that opens the detail over the whole screen",
+  ed_popup_all_sections: "Full screen: every section",
+  ed_popup_all_sections_helper: "The full screen also shows the sections left out of the card, wherever something feeds them",
   ed_refresh: "Refresh button",
   ed_refresh_helper: "Button at the top right that asks the integrations for fresh data",
   ed_zoom: "Detail button",

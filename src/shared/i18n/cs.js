@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Podnázev",
   ed_popup: "Tlačítko celé obrazovky",
   ed_popup_helper: "Tlačítko vpravo nahoře, které otevře podrobnosti přes celou obrazovku",
+  ed_popup_all_sections: "Celá obrazovka: všechny sekce",
+  ed_popup_all_sections_helper: "Celá obrazovka zobrazí i sekce, které na kartě nejsou, pokud pro ně existují data",
   ed_refresh: "Tlačítko obnovení",
   ed_refresh_helper: "Tlačítko vpravo nahoře, které si od integrací vyžádá aktuální data",
   ed_zoom: "Tlačítko podrobností",

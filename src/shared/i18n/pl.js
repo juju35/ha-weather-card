@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Podtytuł",
   ed_popup: "Przycisk pełnego ekranu",
   ed_popup_helper: "Przycisk w prawym górnym rogu, który otwiera szczegóły na całym ekranie",
+  ed_popup_all_sections: "Pełny ekran: wszystkie sekcje",
+  ed_popup_all_sections_helper: "Pełny ekran pokazuje też sekcje pominięte w karcie, o ile są dla nich dane",
   ed_refresh: "Przycisk odświeżania",
   ed_refresh_helper: "Przycisk w prawym górnym rogu, który prosi integracje o aktualne dane",
   ed_zoom: "Przycisk szczegółów",

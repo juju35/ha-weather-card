@@ -327,7 +327,7 @@ export class WeatherPlusCard extends WxElement {
   }
 
   _windShown() {
-    return (this._config.sections || WX_SECTIONS).includes("wind");
+    return wxShowsWind(this._config);
   }
 
   _windHours() {
@@ -1318,8 +1318,8 @@ export class WeatherPlusCard extends WxElement {
     m.still = this._config.animations === false;
     const close = wxEsc(this._t("popup_close"));
     // Alerts and rain beside the weather now, the hourly forecast across, the other sections in columns; in the
-    // order of `sections`.
-    const names = this._config.sections || WX_SECTIONS;
+    // order of `sections` (then the editor's for the others, with popup_all_sections).
+    const names = wxPopupSections(this._config);
     const side = names.filter((n) => n === "alerts" || n === "rain");
     const across = names.filter((n) => n === "hourly");
     const rest = names.filter((n) => !side.includes(n) && !across.includes(n));
