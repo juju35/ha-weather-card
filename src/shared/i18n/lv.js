@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Apakšvirsraksts",
   ed_popup: "Pilnekrāna poga",
   ed_popup_helper: "Poga augšējā labajā stūrī, kas atver detaļas pilnekrānā",
+  ed_popup_all_sections: "Pilnekrāns: visas sadaļas",
+  ed_popup_all_sections_helper: "Pilnekrānā redzamas arī kartītē neiekļautās sadaļas, ja tām ir dati",
   ed_refresh: "Atsvaidzināšanas poga",
   ed_refresh_helper: "Poga augšējā labajā stūrī, kas pieprasa integrācijām svaigus datus",
   ed_zoom: "Detaļu poga",

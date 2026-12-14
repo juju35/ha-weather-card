@@ -628,6 +628,44 @@ test("full screen detail: opens over the page with 24 hours and 10 days, closes 
   assert.doesNotMatch(html(card({ popup: false })), /data-action="popup"/);
 });
 
+test("full screen detail: popup_all_sections adds the sections left out of the card, after its own", () => {
+  const sections = (out) => [...out.matchAll(/class="section (?:enter )?s-(\w+)/g)].map((x) => x[1]);
+  const open = (config) => {
+    const el = card(config, makeHass("fr"));
+    el._onClick({ composedPath: () => [{ dataset: { action: "popup" } }] });
+    const pop = lib.document.body.children[0].shadowRoot.innerHTML;
+    lib.document.listeners.keydown({ key: "Escape", composedPath: () => [] });
+    lib.window.history.flush();
+    return { el, pop };
+  };
+  const only = open({ sections: ["daily", "sun"] });
+  assert.deepEqual(sections(only.pop).sort(), ["daily", "sun"]);
+  const all = open({ sections: ["daily", "sun"], popup_all_sections: true });
+  const shown = sections(all.pop);
+  assert.ok(shown.length > 2 && shown.includes("hourly") && shown.includes("moon"), shown.join());
+  // The card keeps its own sections.
+  assert.deepEqual(sections(html(all.el)), ["daily", "sun"]);
+  // Without the button, nothing changes; the wind rose is read for the full screen only when it can open.
+  assert.equal(lib.wxShowsWind({ sections: ["daily"], popup_all_sections: true }), true);
+  assert.equal(lib.wxShowsWind({ sections: ["daily"], popup_all_sections: true }, false), false);
+  assert.equal(lib.wxShowsWind({ sections: ["daily"], popup_all_sections: true, popup: false }), false);
+  // Its history is read only while the full screen is open.
+  const h = makeHass("fr");
+  const el = card({ sections: ["daily"], popup_all_sections: true }, h);
+  const windReads = () => h.apiCalls.filter(([, path]) => /history\/period/.test(path) && !/pressure/.test(path)).length;
+  assert.equal(windReads(), 0);
+  el._onClick({ composedPath: () => [{ dataset: { action: "popup" } }] });
+  assert.equal(windReads(), 1);
+  lib.document.listeners.keydown({ key: "Escape", composedPath: () => [] });
+  lib.window.history.flush();
+  el._windAt = 0;
+  const h2 = makeHass("fr", { "weather.paris": { temperature: 19 } });
+  el.hass = h2;
+  assert.equal(h2.apiCalls.filter(([, path]) => /history\/period/.test(path) && !/pressure/.test(path)).length, 0);
+  assert.equal(el._entities().wind, undefined);
+  assert.deepEqual(lib.wxPopupSections({ sections: ["moon", "alerts"], popup_all_sections: true }), ["moon", "alerts", "rain", "hourly", "daily", "wind", "air", "uv", "pollen", "sun"]);
+});
+
 test("full screen detail: opens again after being closed, by its button or Escape", () => {
   const el = card();
   const doc = lib.document;

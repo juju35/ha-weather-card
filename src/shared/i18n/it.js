@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Sottotitolo",
   ed_popup: "Pulsante schermo intero",
   ed_popup_helper: "Pulsante in alto a destra che apre il dettaglio a schermo intero",
+  ed_popup_all_sections: "Schermo intero: tutte le sezioni",
+  ed_popup_all_sections_helper: "Lo schermo intero mostra anche le sezioni assenti dalla scheda, quando ci sono dati che le alimentano",
   ed_refresh: "Pulsante aggiorna",
   ed_refresh_helper: "Pulsante in alto a destra che chiede dati aggiornati alle integrazioni",
   ed_zoom: "Pulsante dettaglio",

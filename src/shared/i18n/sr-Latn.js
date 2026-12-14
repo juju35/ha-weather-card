@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Podnaslov",
   ed_popup: "Dugme za ceo ekran",
   ed_popup_helper: "Dugme u gornjem desnom uglu koje otvara detalje preko celog ekrana",
+  ed_popup_all_sections: "Ceo ekran: svi odeljci",
+  ed_popup_all_sections_helper: "Ceo ekran prikazuje i odeljke kojih nema na kartici, kad god za njih postoje podaci",
   ed_refresh: "Dugme za osvežavanje",
   ed_refresh_helper: "Dugme u gornjem desnom uglu koje od integracija traži ažurne podatke",
   ed_zoom: "Dugme za detalje",

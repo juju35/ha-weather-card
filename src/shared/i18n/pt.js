@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Subtítulo",
   ed_popup: "Botão de ecrã inteiro",
   ed_popup_helper: "Botão no canto superior direito que abre o detalhe em ecrã inteiro",
+  ed_popup_all_sections: "Ecrã inteiro: todas as secções",
+  ed_popup_all_sections_helper: "O ecrã inteiro mostra também as secções ausentes do cartão, sempre que haja dados para elas",
   ed_refresh: "Botão de atualizar",
   ed_refresh_helper: "Botão no canto superior direito que pede dados atualizados às integrações",
   ed_zoom: "Botão de detalhe",

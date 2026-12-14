@@ -203,11 +203,12 @@ show_current: false
 | `sections` | list | `[alerts, rain, hourly, daily, air, uv, pollen, sun, moon]` | Sections shown, in this order |
 | `hours` | number | `12` | Hours of the hourly forecast |
 | `days` | number | `5` | Days of the daily forecast |
-| `wind_hours` | number | `24` | Hours of history in the wind rose (1 to 168), with the `wind` section |
+| `wind_hours` | number | `24` | Hours of history in the wind rose (1 to 168), with the `wind` section (or `popup_all_sections`) |
 | `animations` | boolean | `true` | Animate the scene and the sections |
 | `illustration` | boolean | `true` | Illustrated 90px header (full and mini card): the title on a day or night sky, the animated weather scene at the right, a lawn strip along the bottom, the icon in the status colour (warning, lightning, else the condition). `false` keeps the classic header with the scene in the body |
 | `illustration_theme` | string | `auto` | Illustrated header: `auto` (night colours when Home Assistant's theme is dark; the scene and the icon follow the real day or night by `sun.sun`, so a sunny day keeps its sun on a dark theme), `day` or `night` (forces both) |
 | `popup` | boolean | `true` | Full screen button that opens the detail over the whole screen |
+| `popup_all_sections` | boolean | `false` | The full screen also shows every section left out of `sections` (after them, in the editor's order), wherever something feeds it — a section with no data stays hidden; the wind rose reads the station's history while the full screen is open |
 | `refresh` | boolean | `true` | Refresh button that asks the integrations for fresh data (hidden on the folded mini card, unless the weather is unavailable) |
 | `zoom` | boolean | `true` | Mini card: detail button to unfold the full card |
 | `warning_entities` | list | — | Warning entities shown as a banner under the header (Meteoalarm, DWD, GeoSphere Austria, NWS alerts, Météo-France); hidden when none has a warning (yellow and up) |

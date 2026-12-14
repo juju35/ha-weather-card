@@ -327,7 +327,7 @@ export class WeatherPlusCard extends WxElement {
   }
 
   _windShown() {
-    return (this._config.sections || WX_SECTIONS).includes("wind");
+    return wxShowsWind(this._config, !!this._popup);
   }
 
   _windHours() {
@@ -1272,10 +1272,14 @@ export class WeatherPlusCard extends WxElement {
     document.body.style.overflow = "hidden";
     document.body.appendChild(host);
     this._popup = host;
+    // A wind rose shown in the full screen only: its sensors are looked up and its history read now.
+    const wind = !wxShowsWind(this._config, false) && wxShowsWind(this._config, true);
+    if (wind) this._ent = null;
     this._applyPause();
     this._popupShown = new Set();
     this._popupParts = null;
     this._renderPopup();
+    if (wind) this._fetchWind(this._entities());
     root.querySelector?.(".close")?.focus?.({ preventScroll: true });
   }
 
@@ -1301,6 +1305,8 @@ export class WeatherPlusCard extends WxElement {
     const host = this._popup;
     this._popup = null;
     this._popupParts = null;
+    // Its wind rose's history is no longer read.
+    if (!wxShowsWind(this._config, false) && wxShowsWind(this._config, true)) this._ent = null;
     host.remove();
     document.removeEventListener("keydown", this._onPopupKey);
     window.removeEventListener?.("popstate", this._onPopupBack);
@@ -1318,8 +1324,8 @@ export class WeatherPlusCard extends WxElement {
     m.still = this._config.animations === false;
     const close = wxEsc(this._t("popup_close"));
     // Alerts and rain beside the weather now, the hourly forecast across, the other sections in columns; in the
-    // order of `sections`.
-    const names = this._config.sections || WX_SECTIONS;
+    // order of `sections` (then the editor's for the others, with popup_all_sections).
+    const names = wxPopupSections(this._config);
     const side = names.filter((n) => n === "alerts" || n === "rain");
     const across = names.filter((n) => n === "hourly");
     const rest = names.filter((n) => !side.includes(n) && !across.includes(n));

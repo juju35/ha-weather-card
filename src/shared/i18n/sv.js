@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Underrubrik",
   ed_popup: "Helskärmsknapp",
   ed_popup_helper: "Knapp uppe till höger som öppnar detaljerna i helskärm",
+  ed_popup_all_sections: "Helskärm: alla avsnitt",
+  ed_popup_all_sections_helper: "Helskärmen visar även avsnitt som inte finns i kortet, när det finns data för dem",
   ed_refresh: "Uppdateringsknapp",
   ed_refresh_helper: "Knapp uppe till höger som ber integrationerna om färska data",
   ed_zoom: "Detaljknapp",

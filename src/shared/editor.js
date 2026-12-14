@@ -7,7 +7,18 @@ export const WX_SECTIONS = ["alerts", "rain", "hourly", "daily", "air", "uv", "p
 // Every section the editor offers: the wind rose is off by default (it reads the history of a weather station).
 export const WX_SECTIONS_ALL = ["alerts", "rain", "hourly", "daily", "wind", "air", "uv", "pollen", "sun", "moon"];
 export const WX_WIND_HOURS = 24;
-export const WX_DEFAULTS = { show_header: true, show_current: true, show_title: true, show_subtitle: true, sections: WX_SECTIONS, hours: 12, days: 5, wind_hours: WX_WIND_HOURS, animations: true, illustration: true, illustration_theme: "auto", popup: true, refresh: true };
+// The wind rose is read (station sensors, history) when a view shows it: the card's sections, or the full screen
+// with popup_all_sections — only while it is open (`popupOpen`), so that a card never showing it reads no history.
+export function wxShowsWind(config, popupOpen = true) {
+  return (config?.sections || WX_SECTIONS).includes("wind") || (popupOpen && !!config?.popup_all_sections && config.popup !== false);
+}
+// The full screen's sections: the card's, then with popup_all_sections every other one the card can draw (each left
+// out where nothing feeds it), in the editor's order.
+export function wxPopupSections(config) {
+  const names = config?.sections || WX_SECTIONS;
+  return config?.popup_all_sections ? names.concat(WX_SECTIONS_ALL.filter((n) => !names.includes(n))) : names;
+}
+export const WX_DEFAULTS = { show_header: true, show_current: true, show_title: true, show_subtitle: true, sections: WX_SECTIONS, hours: 12, days: 5, wind_hours: WX_WIND_HOURS, animations: true, illustration: true, illustration_theme: "auto", popup: true, popup_all_sections: false, refresh: true };
 
 export class WxCardEditor extends HTMLElement {
   static mini = false;
@@ -54,7 +65,7 @@ export class WxCardEditor extends HTMLElement {
         schema: [
           { name: "hours", selector: { number: { min: 0, max: 48, mode: "box" } } },
           { name: "days", selector: { number: { min: 0, max: 10, mode: "box" } } },
-          ...((this._config.sections || []).includes("wind") ? [{ name: "wind_hours", selector: { number: { min: 1, max: 168, mode: "box" } } }] : []),
+          ...(wxShowsWind(this._config) ? [{ name: "wind_hours", selector: { number: { min: 1, max: 168, mode: "box" } } }] : []),
         ],
       },
       {
@@ -73,6 +84,7 @@ export class WxCardEditor extends HTMLElement {
           { name: "animations", selector: { boolean: {} } },
           { name: "illustration", selector: { boolean: {} } },
           { name: "popup", selector: { boolean: {} } },
+          ...(this._config.popup === false ? [] : [{ name: "popup_all_sections", selector: { boolean: {} } }]),
           { name: "refresh", selector: { boolean: {} } },
           ...(this.constructor.mini ? [{ name: "zoom", selector: { boolean: {} } }] : []),
         ],
@@ -148,10 +160,11 @@ export class WxCardEditor extends HTMLElement {
   _valueChanged(ev) {
     ev.stopPropagation();
     const lang = wxLang(this._config, this._hass);
-    const wind = (this._config.sections || []).includes("wind");
+    const wind = wxShowsWind(this._config);
+    const popup = this._config.popup !== false;
     this._config = wxCleanConfig(ev.detail.value, this._defaults(), this._config.type);
-    // The wind rose's hours show with the wind section only.
-    if (lang !== wxLang(this._config, this._hass) || wind !== (this._config.sections || []).includes("wind")) this._render();
+    // The wind rose's hours show with the wind rose only, the full screen's own option with its button.
+    if (lang !== wxLang(this._config, this._hass) || wind !== wxShowsWind(this._config) || popup !== (this._config.popup !== false)) this._render();
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
   }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.18.0 - 2026-12-15
+
+### Features
+- Full screen: new `popup_all_sections` option (off by default, in the visual editor under the full screen button) — the detail also shows the sections left out of `sections`, after them in the editor's order, wherever something feeds them (a section with no data stays hidden). The card itself keeps its own `sections`; a wind rose shown in the full screen only reads its history while it is open (#92).
+
 ## 1.17.2 - 2026-12-10
 
 ### Fixes

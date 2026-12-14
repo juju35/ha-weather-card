@@ -228,6 +228,8 @@ export default {
   ed_show_subtitle: "Alcím",
   ed_popup: "Teljes képernyő gomb",
   ed_popup_helper: "Gomb a jobb felső sarokban, amely teljes képernyőn nyitja meg a részleteket",
+  ed_popup_all_sections: "Teljes képernyő: minden szakasz",
+  ed_popup_all_sections_helper: "A teljes képernyő a kártyáról kihagyott szakaszokat is megjeleníti, ha vannak hozzájuk adatok",
   ed_refresh: "Frissítés gomb",
   ed_refresh_helper: "Gomb a jobb felső sarokban, amely friss adatokat kér az integrációktól",
   ed_zoom: "Részletek gomb",
