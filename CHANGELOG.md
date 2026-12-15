@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.0 - 2026-12-15
+
+### Features
+- Local outdoor sensors: new `entities.temperature` and `entities.humidity` roles (in the visual editor's *Weather station* group, never detected) — a local thermometer and hygrometer replace the weather entity's current temperature and humidity wherever the card shows them (full card, mini card, full screen), the weather entity keeping the condition, the feels-like and the forecasts. A sensor in °F (or K) is converted to the weather entity's unit, and the weather entity's own reading comes back while a sensor is unset, unavailable or not a valid number (#94).
+
 ## 1.18.0 - 2026-12-15
 
 ### Features

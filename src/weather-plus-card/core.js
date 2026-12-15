@@ -507,9 +507,13 @@ export class WeatherPlusCard extends WxElement {
     // The station's wind is left out: it changes every minute, and the rose is patched in place (_patchWind).
     // The station's light too (#80): its illuminance changes on nearly every reading; only a chip showing, hiding or
     // changing unit rebuilds, its value is patched in place (_patchLight).
-    const windIds = new Set([...Object.values(ent.wind || {}), ent.illuminance, ent.irradiance].filter(Boolean));
+    // A local thermometer and hygrometer (#94) by the values the card shows, not their raw readings.
+    const windIds = new Set([...Object.values(ent.wind || {}), ent.illuminance, ent.irradiance, ent.temperature, ent.humidity].filter(Boolean));
     const light = this._lightModel(ent);
     const lightSig = light && [light.lux?.unit ?? null, light.irr?.unit ?? null];
+    const wa = hass.states[ent.weather]?.attributes || {};
+    const local = ent.temperature || ent.humidity ? this._localModel(ent, wa, this._tempUnit(wa)) : null;
+    const localSig = local && [local.temp == null ? null : Math.round(local.temp * 10), local.humidity == null ? null : Math.round(local.humidity), !!local.humidityEntity];
     const states = wxEntIds(ent).filter((id) => !windIds.has(id)).map((id) => {
       const s = hass.states[id];
       if (!s) return null;
@@ -523,7 +527,7 @@ export class WeatherPlusCard extends WxElement {
     // (restarting every animation); the sun moves along its arc and the rain counts down in place.
     const rain = this._rainModel(ent);
     const rainSig = rain && [rain.raining, rain.next != null];
-    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, states]);
+    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, states]);
     if (sig === this._sig) {
       this._patchSun(this._sunModel(ent));
       this._patchRain(rain);
@@ -800,6 +804,26 @@ export class WeatherPlusCard extends WxElement {
     return { lux: lux ? wxFmtLux(fmt, lux) : null, irr: irr ? `${wxFmtNum(fmt, irr.v, 0)} ${irr.unit || "W/m²"}` : null };
   }
 
+  _tempUnit(a) {
+    return a.temperature_unit || this._hass.config?.unit_system?.temperature || "°C";
+  }
+
+  // A local outdoor thermometer and hygrometer (#94, `entities.temperature` / `entities.humidity`, never detected) in
+  // place of the weather entity's readings, the temperature in the weather entity's unit; the weather entity's own
+  // when a sensor is unset, unavailable or not a valid reading (a humidity past 0–100 %).
+  _localModel(ent, a, tempUnit) {
+    const tst = this._st(ent.temperature);
+    const t = wxNum(tst);
+    const temp = t == null ? null : wxTempIn(t, tst.attributes.unit_of_measurement, tempUnit);
+    const h = this._num(ent.humidity);
+    const humidity = h != null && h >= 0 && h <= 100 ? h : null;
+    return {
+      temp: temp ?? wxNumber(a.temperature),
+      humidity: humidity ?? wxNumber(a.humidity),
+      humidityEntity: humidity != null ? ent.humidity : undefined,
+    };
+  }
+
   // `wide`: the full screen detail, which shows more hours and days.
   _model(wide = false) {
     const hass = this._hass;
@@ -812,9 +836,10 @@ export class WeatherPlusCard extends WxElement {
     // sun.sun decides day or night when there is one; a "clear-night" while the sun is up then reads as sunny.
     const night = sun ? !sun.up : st.state === "clear-night";
     const cond = wxDayCond(st.state, night);
-    const tempUnit = a.temperature_unit || hass.config?.unit_system?.temperature || "°C";
+    const tempUnit = this._tempUnit(a);
     const fc = this._fc || {};
     const now = Date.now();
+    const local = this._localModel(ent, a, tempUnit);
 
     // Daylight hours of the day, to draw the hourly icons by day or by night.
     const tod = (d) => d.getHours() * 60 + d.getMinutes();
@@ -870,7 +895,9 @@ export class WeatherPlusCard extends WxElement {
       cond,
       night,
       color: wxCondColor(cond, night),
-      temp: wxNumber(a.temperature),
+      temp: local.temp,
+      humidity: local.humidity,
+      humidityEntity: local.humidityEntity,
       feels: wxNumber(a.apparent_temperature),
       tempUnit,
       hi: wxNumber(today?.temperature),
@@ -1104,7 +1131,7 @@ export class WeatherPlusCard extends WxElement {
   _heroChips(m) {
     const a = m.a;
     const out = [];
-    if (a.humidity != null) out.push(wxChip("mdi:water-percent", `${wxFmtNum(m.fmt, Number(a.humidity), 0)} %`, { title: this._t("humidity") }));
+    if (m.humidity != null) out.push(wxChip("mdi:water-percent", `${wxFmtNum(m.fmt, m.humidity, 0)} %`, { title: this._t("humidity"), more: m.humidityEntity }));
     if (a.wind_speed != null) {
       const b = wxBearing(m.lang, a.wind_bearing);
       const unit = a.wind_speed_unit || "km/h";

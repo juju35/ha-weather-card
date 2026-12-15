@@ -82,6 +82,16 @@ export function wxFmtNum(lang, v, digits = 1) {
 // speaks; an unknown unit is taken as already in hPa / mm.
 export const WX_HPA = { hpa: 1, mbar: 1, mb: 1, pa: 0.01, kpa: 10, cbar: 10, bar: 1000, inhg: 33.8639, mmhg: 1.33322, psi: 68.9476 };
 export const wxToHpa = (v, unit) => v * (WX_HPA[String(unit || "").toLowerCase()] ?? 1);
+// A temperature read in `from` (°C, °F or K; a sensor without a unit is taken as already in `to`) in the unit `to`
+// of the card (°C or °F), for a local thermometer next to the weather entity (#94).
+export const wxTempIn = (v, from, to) => {
+  const u = (x) => String(x || "").replace(/^°/, "").trim().toUpperCase();
+  const f = u(from);
+  const t = u(to);
+  if (!f || f === t || !["C", "F", "K"].includes(f) || !["C", "F", "K"].includes(t)) return v;
+  const c = f === "F" ? ((v - 32) * 5) / 9 : f === "K" ? v - 273.15 : v;
+  return t === "F" ? (c * 9) / 5 + 32 : t === "K" ? c + 273.15 : c;
+};
 export const WX_MM = { mm: 1, cm: 10, in: 25.4, inch: 25.4, inches: 25.4 };
 export const wxToMm = (v, unit) => v * (WX_MM[String(unit || "").toLowerCase()] ?? 1);
 
