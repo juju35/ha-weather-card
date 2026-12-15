@@ -1957,3 +1957,18 @@ test("charter: no filled button — an outline on a see-through face, the full s
   assert.match(close, /border: 1px solid color-mix\(in srgb, var\(--primary-text-color, #212121\) 18%, transparent\)/);
   assert.match(close, /box-sizing: border-box/);
 });
+
+test("#96: restore numbered characters on load and save without changing order or input", () => {
+  const sections = [{ ..."wind" }, "daily", { ..."hourly" }, { ..."rain" }, { ..."sun" }];
+  const expected = ["wind", "daily", "hourly", "rain", "sun"];
+  assert.deepEqual(Array.from(card({ sections })._config.sections), expected);
+  const editor = lib.document.createElement("weather-plus-card-editor");
+  editor.setConfig({ sections });
+  editor.hass = makeHass();
+  assert.deepEqual(Array.from(editor._form.data.sections), expected);
+  editor._valueChanged({ stopPropagation() {}, detail: { value: { sections } } });
+  assert.deepEqual(Array.from(editor.events.at(-1).detail.config.sections), expected);
+  assert.deepEqual(sections[0], { ..."wind" });
+  const other = { ..."wind", extra: true };
+  assert.equal(lib.wxCleanConfig({ sections: [other] }, {}).sections[0], other);
+});
