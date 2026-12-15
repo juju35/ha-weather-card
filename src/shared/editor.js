@@ -20,11 +20,25 @@ export function wxPopupSections(config) {
 }
 export const WX_DEFAULTS = { show_header: true, show_current: true, show_title: true, show_subtitle: true, sections: WX_SECTIONS, hours: 12, days: 5, wind_hours: WX_WIND_HOURS, animations: true, illustration: true, illustration_theme: "auto", popup: true, popup_all_sections: false, refresh: true };
 
+// #96: spreading a section string into an object leaves numbered characters.
+// Repair only known names, both on load and on the way back from ha-form.
+export function wxSectionConfig(config) {
+  if (!Array.isArray(config.sections)) return config;
+  const sections = config.sections.map((entry) => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+    const chars = Object.values(entry);
+    if (!Object.keys(entry).every((key, i) => key === String(i) && typeof chars[i] === "string" && chars[i].length === 1)) return entry;
+    const name = chars.join("");
+    return WX_SECTIONS_ALL.includes(name) ? name : entry;
+  });
+  return { ...config, sections };
+}
+
 export class WxCardEditor extends HTMLElement {
   static mini = false;
 
   setConfig(config) {
-    this._config = { ...config };
+    this._config = wxSectionConfig({ ...config });
     this._render();
   }
 
@@ -157,7 +171,7 @@ export class WxCardEditor extends HTMLElement {
       const txt = wxT(lang, key);
       return txt === key ? undefined : txt;
     };
-    this._form.data = { ...this._defaults(), ...this._config };
+    this._form.data = wxSectionConfig({ ...this._defaults(), ...this._config });
   }
 
   _valueChanged(ev) {
@@ -174,7 +188,7 @@ export class WxCardEditor extends HTMLElement {
 
 // Keeps the YAML short: options left empty or at their default are dropped.
 export function wxCleanConfig(value, defaults, type) {
-  const out = { ...value };
+  const out = wxSectionConfig({ ...value });
   for (const k of Object.keys(out)) {
     const v = out[k];
     const same = Array.isArray(v) && Array.isArray(defaults[k]) ? v.join() === defaults[k].join() : v === defaults[k];

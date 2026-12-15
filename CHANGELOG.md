@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.1 - 2026-12-15
+
+### Fixes
+- Restore section names saved as numbered characters. Keep order and leave unrelated objects intact.
+
 ## 1.19.0 - 2026-12-15
 
 ### Features

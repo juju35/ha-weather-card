@@ -134,7 +134,7 @@ export class WeatherPlusCard extends WxElement {
   setConfig(config) {
     if (!config) throw new Error("Invalid configuration");
     if (config.sections != null && !Array.isArray(config.sections)) throw new Error("sections must be a list");
-    this._config = { ...this.constructor.defaults, ...config };
+    this._config = wxSectionConfig({ ...this.constructor.defaults, ...config });
     // show_title / show_subtitle: the header's title / subtitle, hidden by the stylesheet
     this.toggleAttribute?.("hide-title", config.show_title === false);
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
