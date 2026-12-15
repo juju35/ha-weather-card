@@ -1804,7 +1804,7 @@ test("light: the editor picks both sensors under entities", () => {
   editor.setConfig({});
   editor.hass = makeHass();
   const group = editor._schema("en").find((s) => s.type === "expandable" && s.name === "entities");
-  assert.equal(JSON.stringify(group.schema.map((s) => [s.name, s.selector.entity.device_class])), JSON.stringify([["illuminance", "illuminance"], ["irradiance", "irradiance"]]));
+  assert.equal(JSON.stringify(group.schema.slice(-2).map((s) => [s.name, s.selector.entity.device_class])), JSON.stringify([["illuminance", "illuminance"], ["irradiance", "irradiance"]]));
   assert.equal(group.title, "Weather station");
 });
 
@@ -1841,6 +1841,107 @@ test("light: lux written as a word, a role turned off with false", () => {
   const out = html(card({ entities: { illuminance: false } }, h));
   assert.ok(!/klx/.test(out) && /W\/m²/.test(out));
   assert.equal(JSON.stringify(lib.wxCleanConfig({ entities: { illuminance: false, uv: "" } }, {}).entities), '{"illuminance":false}');
+});
+
+// ── A local outdoor thermometer and hygrometer (#94) ─────────────────────────
+const LOCAL = {
+  "sensor.garden_temperature": { state: "12.3", device_class: "temperature", unit_of_measurement: "°C" },
+  "sensor.garden_humidity": { state: "58", device_class: "humidity", unit_of_measurement: "%" },
+};
+const LOCAL_CFG = { entities: { temperature: "sensor.garden_temperature", humidity: "sensor.garden_humidity" } };
+const mini = (config = {}, hass = makeHass()) => mount(lib, "weather-plus-mini-card", config, hass);
+
+test("local sensors: never detected, the weather entity's readings by default", () => {
+  const h = makeHass("en", LOCAL);
+  const ent = lib.wxResolve(h, "weather.paris");
+  assert.equal(ent.temperature, undefined);
+  assert.equal(ent.humidity, undefined);
+  const out = html(card({}, h));
+  assert.match(out, /class="val">17\.4<small>°C/);
+  assert.match(out, />72 %</);
+});
+
+test("local sensors: their readings in place of the weather entity's, full and mini card", () => {
+  const h = makeHass("en", LOCAL);
+  const out = html(card(LOCAL_CFG, h));
+  assert.match(out, /class="val">12\.3<small>°C/);
+  assert.ok(!/17\.4/.test(out));
+  // The humidity chip opens its sensor, the big temperature still the weather entity (its forecast).
+  assert.match(out, /data-more="sensor\.garden_humidity"[^>]*>.*?58 %/);
+  assert.match(out, /class="big" data-more="weather\.paris"/);
+  assert.ok(!/>72 %</.test(out));
+  assert.match(html(mini(LOCAL_CFG, h)), /class="val">12\.3<small>°C/);
+});
+
+test("local sensors: unavailable, unknown, invalid or out of range fall back to the weather entity", () => {
+  for (const [t, hum] of [
+    ["unavailable", "unknown"],
+    ["abc", "140"],
+    ["", "-3"],
+  ]) {
+    const h = makeHass("en", {
+      "sensor.garden_temperature": { ...LOCAL["sensor.garden_temperature"], state: t },
+      "sensor.garden_humidity": { ...LOCAL["sensor.garden_humidity"], state: hum },
+    });
+    const out = html(card(LOCAL_CFG, h));
+    assert.match(out, /class="val">17\.4<small>°C/, t);
+    assert.match(out, />72 %</, hum);
+    assert.ok(!/garden_humidity/.test(out), hum);
+  }
+  // A sensor that does not exist (renamed, removed).
+  assert.match(html(card({ entities: { temperature: "sensor.gone" } })), /class="val">17\.4<small>°C/);
+});
+
+test("local sensors: a °F sensor on a °C card and a °C sensor on a °F card are converted", () => {
+  assert.equal(lib.wxTempIn(50, "°F", "°C"), 10);
+  assert.equal(lib.wxTempIn(10, "°C", "°F"), 50);
+  assert.equal(Math.round(lib.wxTempIn(283.15, "K", "°C") * 100) / 100, 10);
+  // No unit, or an unknown one: taken as the card's.
+  assert.equal(lib.wxTempIn(12, undefined, "°C"), 12);
+  assert.equal(lib.wxTempIn(12, "°C", "°C"), 12);
+  const f = makeHass("en", { "sensor.garden_temperature": { state: "54.5", device_class: "temperature", unit_of_measurement: "°F" } });
+  assert.match(html(card(LOCAL_CFG, f)), /class="val">12\.5<small>°C/);
+  const onF = makeHass("en", LOCAL);
+  onF.states["weather.paris"] = { ...onF.states["weather.paris"], attributes: { ...onF.states["weather.paris"].attributes, temperature: 63.3, temperature_unit: "°F" } };
+  assert.match(html(card(LOCAL_CFG, onF)), /class="val">54\.1<small>°F/);
+});
+
+test("local sensors: the editor picks both in the weather station group, the YAML keeps only what is set", () => {
+  const editor = lib.document.createElement("weather-plus-mini-card-editor");
+  editor.setConfig({});
+  editor.hass = makeHass();
+  const group = editor._schema("en").find((s) => s.type === "expandable" && s.name === "entities");
+  const names = group.schema.map((s) => [s.name, s.selector.entity.device_class]);
+  assert.deepEqual(JSON.parse(JSON.stringify(names.slice(0, 2))), [
+    ["temperature", "temperature"],
+    ["humidity", "humidity"],
+  ]);
+  assert.equal(lib.WX_I18N.fr.ed_temperature, "Température extérieure");
+  assert.equal(JSON.stringify(lib.wxCleanConfig({ entities: { temperature: "sensor.garden_temperature", humidity: "" } }, {}).entities), '{"temperature":"sensor.garden_temperature"}');
+});
+
+test("local sensors: a reading that does not change what the card shows does not rebuild it", () => {
+  const h = makeHass("en", LOCAL);
+  const el = card(LOCAL_CFG, h);
+  let renders = 0;
+  const render = el._render.bind(el);
+  el._render = () => {
+    renders++;
+    render();
+  };
+  const set = (id, state) => {
+    h.states = { ...h.states, [id]: { ...h.states[id], state } };
+    el.hass = h;
+  };
+  set("sensor.garden_temperature", "12.31");
+  set("sensor.garden_humidity", "58.2");
+  assert.equal(renders, 0);
+  set("sensor.garden_temperature", "12.6");
+  assert.equal(renders, 1);
+  assert.match(html(el), /class="val">12\.6<small>/);
+  set("sensor.garden_humidity", "unavailable");
+  assert.equal(renders, 2);
+  assert.match(html(el), />72 %</);
 });
 
 test("charter: no filled button — an outline on a see-through face, the full screen close button included", () => {
