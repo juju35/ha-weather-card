@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.0 - 2026-12-16
+
+### Features
+- Use local station readings for current temperature, feels-like temperature, humidity, dew point and wind. Select sensors in the editor or YAML and detect related sensors on the same device. The weather provider keeps supplying forecasts and fills in missing readings.
+
 ## 1.19.1 - 2026-12-15
 
 ### Fixes

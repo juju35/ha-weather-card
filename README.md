@@ -112,7 +112,7 @@ The other sections read the sensors of these integrations, found by their transl
 | Pollutants | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/atmofrance.png" alt="" width="16"> Atmo France, <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/waqi.png" alt="" width="16"> WAQI, AirVisual, <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/google_air_quality.png" alt="" width="16"> Google Air Quality, <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/airly.png" alt="" width="16"> Airly, <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/luftdaten.png" alt="" width="16"> sensor.community… (an indoor purifier's PM2.5 is left out; Atmo's day-ahead *-J+1* copies too) | `air` (a map: `pm25`, `pm10`, `o3`, `no2`, `so2`) |
 | Wind rose | A local weather station: <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/netatmo.png" alt="" width="16"> [Netatmo](https://www.home-assistant.io/integrations/netatmo/), <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/ecowitt.png" alt="" width="16"> [Ecowitt](https://www.home-assistant.io/integrations/ecowitt/), <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/weatherflow.png" alt="" width="16"> [WeatherFlow](https://www.home-assistant.io/integrations/weatherflow/)… or any sensor with the *wind direction* (degrees or a cardinal point) and *wind speed* device classes, read from the recorder's history; else the weather entity's `wind_bearing` and `wind_speed` | `wind_direction`, `wind_speed`, `wind_gust` |
 | Illuminance and solar radiation | A local weather station: <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/ecowitt.png" alt="" width="16"> [Ecowitt](https://www.home-assistant.io/integrations/ecowitt/) (also through [Zigbee2MQTT](https://www.zigbee2mqtt.io/), e.g. the WS90), <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/weatherflow.png" alt="" width="16"> [WeatherFlow](https://www.home-assistant.io/integrations/weatherflow/) (Tempest), Davis (solar radiation)… or any sensor with the *illuminance* or *irradiance* device class; an illuminance sensor is taken only when it is on the weather entity's device or named as outdoor or a station (*outdoor*, *garden*, *weather*, *ws90*…), so an indoor motion sensor's lux is left out — set it in `entities` or in the editor's *Weather station* group otherwise, or `false` to hide its chip | `illuminance`, `irradiance` |
-| Outdoor temperature and humidity | Any local outdoor thermometer and hygrometer (a weather station, a Zigbee or Bluetooth sensor…): set by hand only, never detected. They replace the weather entity's current temperature and humidity wherever the card shows them (full card, mini card, full screen), the weather entity keeping the condition, the feels-like and the forecasts; a sensor in °F (or K) is converted to the weather entity's unit, and the weather entity's own reading comes back while a sensor is unset, unavailable or not a valid number (a humidity outside 0–100 %) | `temperature`, `humidity` |
+| Current observations | Local sensors in the editor’s *Weather station* group or YAML. The weather entity still supplies the condition, forecasts and any missing or invalid readings. | `temperature`, `apparent_temperature`, `humidity`, `dew_point`, `wind_speed`, `wind_gust_speed`, `wind_bearing` |
 | Sun | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/home_assistant.png" alt="" width="16"> `sun.sun` | `sun` |
 | Cloud cover | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/images/meteo_france.png" alt="" width="16"> Météo-France *cloud cover*, else the weather entity's `cloud_coverage` | `cloud_cover` |
 | Pressure trend | The weather entity's pressure sensor (else the entity itself), read from the recorder's history | `pressure` |
@@ -171,15 +171,20 @@ warning_entities:
   - sensor.berlin_current_warning_level
 entities:
   temperature: sensor.garden_temperature
+  apparent_temperature: sensor.garden_feels_like
   humidity: sensor.garden_humidity
+  dew_point: sensor.garden_dew_point
   uv: sensor.openuv_current_uv_index
   vigieau: sensor.alert_level_in_paris
-  wind_direction: sensor.garden_wind_direction
+  wind_bearing: sensor.garden_wind_direction
+  wind_gust_speed: sensor.garden_wind_gust
   wind_speed: sensor.garden_wind_speed
   pollen:
     - sensor.pollens_75_graminees
     - sensor.pollens_75_bouleau
 ```
+
+**Using a local station with a separate forecast provider** — Set one sensor such as `entities.temperature` to select its Home Assistant device. The card looks for the other observations on that device. Without a selection it checks the weather device first, then a single device with both wind speed and temperature. For multiple stations or sensors split across devices, set the roles explicitly. Set a role to `false` to use the provider for that reading. The older `wind_direction` and `wind_gust` names still work. Temperature readings are converted to the provider’s unit and gusts to the displayed wind speed unit.
 
 ```yaml
 type: custom:weather-plus-mini-card

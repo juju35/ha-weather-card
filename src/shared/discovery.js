@@ -98,22 +98,21 @@ export const WX_ROLES = {
   },
 };
 
-// A local weather station's wind (Netatmo, Ecowitt, WeatherFlow, Davis…), for the wind rose: resolved only when the
-// `wind` section is shown, so that a station updating every minute does not touch the other cards.
+// Current wind and optional wind rose history.
 export const WX_WIND_ROLES = {
   wind_direction: {
     keys: ["wind_direction", "wind_bearing", "wind_angle"],
-    id: /wind_?(direction|bearing|angle|dir)|direction_(du_)?vent|(^|_)winddir/,
+    id: /vent_direction$|wind_?(direction|bearing|angle|dir)|direction_(du_)?vent|(^|_)winddir/,
     not: /forecast|prevision|gust|rafale|cardinal|max|_j_?\d/,
     test: (st) => st.attributes.device_class === "wind_direction",
   },
   wind_speed: {
     keys: ["wind_speed", "wind_strength", "wind_speed_avg"],
-    id: /wind_?(speed|strength)(_avg|_average|_mean)?$|vitesse_(moyenne_)?(du_)?vent$|(^|_)windspeed(avg)?$/,
+    id: /vent_vitesse$|wind_?(speed|strength)(_avg|_average|_mean)?$|vitesse_(moyenne_)?(du_)?vent$|(^|_)windspeed(avg)?$/,
     not: /forecast|prevision|gust|rafale|max/,
     test: (st, id) => st.attributes.device_class === "wind_speed" && !/gust|rafale|max/.test(id),
   },
-  wind_gust: { keys: ["gust_speed", "wind_gust", "gust_strength", "wind_gust_speed"], id: /(wind_)?gust(_speed|_strength)?$|rafales?(_de_vent|_max)?$/, not: /forecast|prevision|daily|max_daily/ },
+  wind_gust: { keys: ["gust_speed", "wind_gust", "gust_strength", "wind_gust_speed"], id: /wind_gust_speed$|(wind_)?gust(_speed|_strength)?$|rafales?(_de_vent|_max)?$/, not: /forecast|prevision|daily|max_daily/ },
 };
 
 // Registry entries grouped by device, built once per `hass.entities` object (it only changes with the registry).
@@ -209,8 +208,49 @@ export function wxFindWeather(hass) {
     .sort()[0];
 }
 
-// The entities the card reads around `weatherId`, `over`riding the detected ones; `wind`: the station's wind too
-// (ent.wind, kept apart from the signature: see the card's _update).
+// Keep current observations on one device. An explicit sensor identifies the station
+// even when the forecast comes from a different integration.
+const WX_LOCAL = {
+  apparent_temperature: /apparent_temperature|feels?_like|ressenti|wind_chill/,
+  dew_point: /dew_?point|point_de_rosee/,
+  temperature: /(^|_)temp(erature)?(_outdoor|_outside|_ext)?$/,
+  humidity: /(^|_)(humidity|humidite)(_outdoor|_outside|_ext)?$/,
+};
+
+function wxStation(hass, sensors, dev, over) {
+  const device = (id) => hass.entities?.[id]?.device_id;
+  const roles = [...Object.keys(WX_LOCAL), ...Object.keys(WX_WIND_ROLES), "pressure", "daily_precipitation", "illuminance", "irradiance"];
+  const selected = roles.map((key) => over[key]).filter(Boolean);
+  const anchors = new Set(selected.map(device).filter(Boolean));
+  if (selected.length && !anchors.size) return [];
+  if (anchors.size > 1) return [];
+  const groups = new Map();
+  for (const id of sensors) {
+    const d = device(id);
+    if (!d || !id.startsWith("sensor.") || /(^|_)(indoor|inside|interieur|int|min|max|daily|forecast|prevision|average|soil|battery)(_|$)/.test(id.slice(7))) continue;
+    if (!groups.has(d)) groups.set(d, []);
+    groups.get(d).push(id);
+  }
+  if (anchors.size) return groups.get([...anchors][0]) || [];
+  const same = groups.get(dev) || [];
+  const near = new Set();
+  if (Object.keys(WX_LOCAL).some((role) => wxLocalRole(hass, same, role)) ||
+      Object.keys(WX_WIND_ROLES).some((role) => wxFindRole(hass, role, same, near, WX_WIND_ROLES))) return same;
+  const stations = [...groups.values()].filter((ids) =>
+    wxFindRole(hass, "wind_speed", ids, near, WX_WIND_ROLES) && wxLocalRole(hass, ids, "temperature"));
+  return stations.length === 1 ? stations[0] : [];
+}
+
+function wxLocalRole(hass, ids, role) {
+  const matches = ids.filter((id) => {
+    const key = hass.entities[id].translation_key || "";
+    const name = id.slice(7);
+    if (role === "temperature" && [WX_LOCAL.apparent_temperature, WX_LOCAL.dew_point, /heat_index|wet_bulb/].some((re) => re.test(name) || re.test(key))) return false;
+    return WX_LOCAL[role].test(key) || WX_LOCAL[role].test(name) || hass.states[id].attributes.device_class === role;
+  });
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export function wxResolve(hass, weatherId, over = {}, { wind = false } = {}) {
   const sensors = wxSensors(hass);
   const dev = hass.entities?.[weatherId]?.device_id;
@@ -219,14 +259,26 @@ export function wxResolve(hass, weatherId, over = {}, { wind = false } = {}) {
   for (const role of Object.keys(WX_ROLES)) ent[role] = wxFindRole(hass, role, sensors, near);
   Object.assign(ent, wxFindPollen(hass, sensors));
   ent.air = wxFindPollutants(hass, sensors);
-  if (wind) {
-    const w = {};
-    for (const role of Object.keys(WX_WIND_ROLES)) {
-      const id = over?.[role] === false ? undefined : over?.[role] || wxFindRole(hass, role, sensors.filter((x) => x.startsWith("sensor.")), near, WX_WIND_ROLES);
-      if (id) w[role.slice(5)] = id;
-    }
-    ent.wind = w;
+  over = { ...over };
+  over.wind_direction = over.wind_bearing ?? over.wind_direction;
+  over.wind_gust = over.wind_gust_speed ?? over.wind_gust;
+  delete over.wind_bearing;
+  delete over.wind_gust_speed;
+  const station = wxStation(hass, sensors, dev, over);
+  for (const role of Object.keys(WX_LOCAL)) ent[role] = wxLocalRole(hass, station, role);
+  const current = {};
+  const rose = {};
+  for (const role of Object.keys(WX_WIND_ROLES)) {
+    if (over[role] === false) continue;
+    const key = role.slice(5);
+    const id = over[role] || wxFindRole(hass, role, station, near, WX_WIND_ROLES);
+    if (id) {
+      current[key] = id;
+      rose[key] = id;
+    } else if (wind && !station.length) rose[key] = wxFindRole(hass, role, sensors.filter((x) => x.startsWith("sensor.")), near, WX_WIND_ROLES);
   }
+  if (Object.keys(current).length) ent.currentWind = current;
+  if (wind) ent.wind = rose;
   for (const [k, v] of Object.entries(over || {})) {
     if (v == null || v === "" || k in WX_WIND_ROLES) continue;
     // `false` turns a role off: the detected sensor is not used (#80, to hide a chip).

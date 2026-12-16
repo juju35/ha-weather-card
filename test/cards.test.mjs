@@ -1972,3 +1972,73 @@ test("#96: restore numbered characters on load and save without changing order o
   const other = { ..."wind", extra: true };
   assert.equal(lib.wxCleanConfig({ sections: [other] }, {}).sections[0], other);
 });
+
+const bresser = () => {
+  const sensors = {
+    "sensor.station_temperature": { state: "12", device_class: "temperature" },
+    "sensor.station_ressenti": { state: "50", device_class: "temperature", unit_of_measurement: "°F" },
+    "sensor.station_humidite": { state: "65", device_class: "humidity" },
+    "sensor.station_point_de_rosee": { state: "6.5", device_class: "temperature" },
+    "sensor.station_vent_vitesse": { state: "4", device_class: "wind_speed", unit_of_measurement: "m/s" },
+    "sensor.station_vent_rafales": { state: "36", device_class: "wind_speed", unit_of_measurement: "km/h" },
+    "sensor.station_vent_direction": { state: "E" },
+    "sensor.station_indoor_temperature": { state: "23", device_class: "temperature" },
+  };
+  const h = makeHass("en", sensors);
+  for (const id of Object.keys(sensors)) h.entities[id].device_id = "bresser";
+  return h;
+};
+
+test("current station: one device, mixed units, live wind without rose, provider left intact", () => {
+  const h = bresser();
+  const el = card({}, h);
+  const m = el._model();
+  assert.equal(m.temp, 12);
+  assert.equal(m.humidity, 65);
+  assert.equal(m.feels, 10);
+  assert.equal(m.dewPoint, 6.5);
+  assert.match(html(el), /Dew point.*6\.5°/);
+  assert.equal(m.currentWind.b.deg, 90);
+  assert.equal(m.currentWind.gust, 10);
+  assert.match(html(el), /4 m\/s E/);
+  assert.equal(m.cond, "partlycloudy");
+  assert.equal(m.a.temperature, 17.4);
+  assert.equal(m.a.wind_speed, 18);
+  assert.ok(!h.apiCalls.some(([, path]) => path.includes("wind")));
+  const id = "sensor.station_vent_vitesse";
+  el.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id], state: "7" } } };
+  assert.match(html(el), /7 m\/s E/);
+});
+
+test("current station: aliases, disabled detection and per-field fallback", () => {
+  const h = bresser();
+  h.states["sensor.station_ressenti"].state = "unknown";
+  h.states["sensor.station_vent_vitesse"].state = "unavailable";
+  h.states["weather.paris"].attributes.dew_point = 2;
+  const entities = { wind_bearing: "sensor.station_vent_direction", wind_gust_speed: "sensor.station_vent_rafales", dew_point: false };
+  const el = card({ entities, sections: ["wind"] }, h);
+  const m = el._model();
+  assert.equal(m.ent.wind.direction, entities.wind_bearing);
+  assert.equal(m.ent.wind.gust, entities.wind_gust_speed);
+  assert.equal(m.feels, 15.6);
+  assert.equal(m.dewPoint, 2);
+  assert.equal(m.currentWind.speed, 18);
+  assert.equal(m.currentWind.gust, 36);
+  assert.equal(m.currentWind.unit, "km/h");
+  assert.equal(m.currentWind.b.label, "E");
+});
+
+test("current station: ambiguous devices require a selection, no borrowing missing roles", () => {
+  const h = bresser();
+  for (const key of ["temperature", "vent_vitesse", "humidite"]) {
+    const id = "sensor.other_" + key;
+    h.states[id] = h.states["sensor.station_" + key];
+    h.entities[id] = { entity_id: id, device_id: "other" };
+  }
+  assert.equal(lib.wxResolve(h, "weather.paris").temperature, undefined);
+  const ent = lib.wxResolve(h, "weather.paris", { temperature: "sensor.other_temperature" });
+  assert.equal(ent.humidity, "sensor.other_humidite");
+  assert.equal(ent.currentWind.speed, "sensor.other_vent_vitesse");
+  assert.equal(ent.currentWind.direction, undefined);
+  assert.equal(ent.dew_point, undefined);
+});
