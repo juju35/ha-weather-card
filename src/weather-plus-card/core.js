@@ -93,7 +93,7 @@ export function wxFmtLux(fmt, { v, unit }) {
   return `${wxFmtNum(fmt, v, u.toLowerCase() === "klx" && Math.abs(v) < 100 ? 1 : 0)} ${u}`;
 }
 
-export const wxEntIds = (ent) => [...Object.values(ent), ...Object.values(ent.air || {}), ...Object.values(ent.wind || {})].flat().filter((id) => typeof id === "string");
+export const wxEntIds = (ent) => [...Object.values(ent), ...Object.values(ent.air || {}), ...Object.values(ent.wind || {}), ...Object.values(ent.currentWind || {})].flat().filter((id) => typeof id === "string");
 
 // Runs `write` (which replaces the markup under `scope`) keeping what the viewer was doing: the scroll of `scope`, of
 // the hourly strips, and the focused control (found again by its action or entity) when `keepFocus` (the keyboard:
@@ -335,21 +335,27 @@ export class WeatherPlusCard extends WxElement {
   }
 
   // The wind of the station's sensors, else of the weather entity: its direction, speed, gusts and their unit.
-  _windNow(ent) {
-    const w = ent.wind || {};
-    const lang = this._lang();
-    if (w.direction) {
-      const d = this._st(w.direction);
-      const sp = this._st(w.speed);
-      return {
-        b: wxUnavailable(d) ? null : wxBearing(lang, d.state),
-        speed: wxNum(sp),
-        gust: this._num(w.gust),
-        unit: sp?.attributes.unit_of_measurement || this._st(w.gust)?.attributes.unit_of_measurement || "km/h",
-      };
-    }
+  _windNow(ent, w = ent.wind || ent.currentWind || {}) {
     const a = this._st(ent.weather)?.attributes || {};
-    return { b: wxBearing(lang, a.wind_bearing), speed: wxNumber(a.wind_speed), gust: wxNumber(a.wind_gust_speed), unit: a.wind_speed_unit || "km/h" };
+    const lang = this._lang();
+    const speed = this._st(w.speed);
+    const gust = this._st(w.gust);
+    const providerUnit = a.wind_speed_unit || "km/h";
+    const nSpeed = wxNum(speed);
+    const unit = (nSpeed != null && nSpeed >= 0 && speed.attributes.unit_of_measurement) || providerUnit;
+    const reading = (sensor, fallback) => {
+      const n = wxNum(sensor);
+      const local = n != null && n >= 0;
+      const value = local ? n : wxNumber(fallback);
+      const from = local ? sensor.attributes.unit_of_measurement || unit : providerUnit;
+      return value == null ? null : value * wxKmhFactor(from) / wxKmhFactor(unit);
+    };
+    return {
+      b: wxBearing(lang, this._st(w.direction)?.state) ?? wxBearing(lang, a.wind_bearing),
+      speed: reading(speed, a.wind_speed),
+      gust: reading(gust, a.wind_gust_speed),
+      unit,
+    };
   }
 
   // ── Wind rose: the history of the station's direction and speed (the weather entity's otherwise), every 15 minutes ──
@@ -504,11 +510,11 @@ export class WeatherPlusCard extends WxElement {
     const hass = this._hass;
     // sun.sun: only what the card shows of it. Its elevation and azimuth change every few minutes and would rebuild
     // the card (restarting every animation) for nothing.
-    // The station's wind is left out: it changes every minute, and the rose is patched in place (_patchWind).
+    // Track the current wind once in display units. Rose-only readings are patched in place (_patchWind).
     // The station's light too (#80): its illuminance changes on nearly every reading; only a chip showing, hiding or
     // changing unit rebuilds, its value is patched in place (_patchLight).
     // A local thermometer and hygrometer (#94) by the values the card shows, not their raw readings.
-    const windIds = new Set([...Object.values(ent.wind || {}), ent.illuminance, ent.irradiance, ent.temperature, ent.humidity].filter(Boolean));
+    const windIds = new Set([...Object.values(ent.wind || {}), ...Object.values(ent.currentWind || {}), ent.illuminance, ent.irradiance, ent.temperature, ent.humidity].filter(Boolean));
     const light = this._lightModel(ent);
     const lightSig = light && [light.lux?.unit ?? null, light.irr?.unit ?? null];
     const wa = hass.states[ent.weather]?.attributes || {};
@@ -527,7 +533,8 @@ export class WeatherPlusCard extends WxElement {
     // (restarting every animation); the sun moves along its arc and the rain counts down in place.
     const rain = this._rainModel(ent);
     const rainSig = rain && [rain.raining, rain.next != null];
-    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, states]);
+    const windSig = ent.currentWind && this._windNow(ent, ent.currentWind);
+    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, windSig, states]);
     if (sig === this._sig) {
       this._patchSun(this._sunModel(ent));
       this._patchRain(rain);
@@ -808,17 +815,19 @@ export class WeatherPlusCard extends WxElement {
     return a.temperature_unit || this._hass.config?.unit_system?.temperature || "°C";
   }
 
-  // A local outdoor thermometer and hygrometer (#94, `entities.temperature` / `entities.humidity`, never detected) in
-  // place of the weather entity's readings, the temperature in the weather entity's unit; the weather entity's own
-  // when a sensor is unset, unavailable or not a valid reading (a humidity past 0–100 %).
+  // Convert each observation independently, leaving the provider and forecasts untouched.
   _localModel(ent, a, tempUnit) {
-    const tst = this._st(ent.temperature);
-    const t = wxNum(tst);
-    const temp = t == null ? null : wxTempIn(t, tst.attributes.unit_of_measurement, tempUnit);
+    const temperature = (role) => {
+      const st = this._st(ent[role]);
+      const n = wxNum(st);
+      return n == null ? wxNumber(a[role]) : wxTempIn(n, st.attributes.unit_of_measurement, tempUnit);
+    };
     const h = this._num(ent.humidity);
     const humidity = h != null && h >= 0 && h <= 100 ? h : null;
     return {
-      temp: temp ?? wxNumber(a.temperature),
+      temp: temperature("temperature"),
+      feels: temperature("apparent_temperature"),
+      dewPoint: temperature("dew_point"),
       humidity: humidity ?? wxNumber(a.humidity),
       humidityEntity: humidity != null ? ent.humidity : undefined,
     };
@@ -898,7 +907,9 @@ export class WeatherPlusCard extends WxElement {
       temp: local.temp,
       humidity: local.humidity,
       humidityEntity: local.humidityEntity,
-      feels: wxNumber(a.apparent_temperature),
+      feels: local.feels,
+      dewPoint: local.dewPoint,
+      currentWind: this._windNow(ent, ent.currentWind || {}),
       tempUnit,
       hi: wxNumber(today?.temperature),
       lo: wxNumber(today?.templow),
@@ -1132,14 +1143,13 @@ export class WeatherPlusCard extends WxElement {
     const a = m.a;
     const out = [];
     if (m.humidity != null) out.push(wxChip("mdi:water-percent", `${wxFmtNum(m.fmt, m.humidity, 0)} %`, { title: this._t("humidity"), more: m.humidityEntity }));
-    if (a.wind_speed != null) {
-      const b = wxBearing(m.lang, a.wind_bearing);
-      const unit = a.wind_speed_unit || "km/h";
-      const gust = wxNumber(a.wind_gust_speed);
-      const title = `${this._t("wind")}${gust != null ? ` · ${this._t("gusts", { v: `${wxFmtNum(m.fmt, gust, 0)} ${unit}` })}` : ""}`;
+    if (m.dewPoint != null) out.push(wxChip("mdi:water-thermometer", this._fmtTemp(m, m.dewPoint, 1), { title: this._t("dew_point") }));
+    if (m.currentWind.speed != null) {
+      const { b, unit, gust, speed } = m.currentWind;
+      const title = `${this._t("wind")}${gust != null ? ` · ${this._t("gusts", { v: `${wxWindSpeed(m.fmt, gust, unit)} ${unit}` })}` : ""}`;
       const arrow = b ? `<span class="arrow" style="transform:rotate(${(b.deg + 180) % 360}deg)"><ha-icon icon="mdi:navigation"></ha-icon></span>` : '<ha-icon icon="mdi:weather-windy"></ha-icon>';
       out.push(
-        `<span class="chip" title="${wxEsc(title)}">${arrow}<span class="ct">${wxEsc(`${wxFmtNum(m.fmt, Number(a.wind_speed), 0)} ${unit}${b ? ` ${b.label}` : ""}`)}</span></span>`,
+        `<span class="chip" title="${wxEsc(title)}">${arrow}<span class="ct">${wxEsc(`${wxWindSpeed(m.fmt, speed, unit)} ${unit}${b ? ` ${b.label}` : ""}`)}</span></span>`,
       );
     }
     if (a.pressure != null) {

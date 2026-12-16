@@ -63,7 +63,7 @@ export class WxCardEditor extends HTMLElement {
       },
       { name: "warning_entities", selector: { entity: { multiple: true, domain: ["sensor", "binary_sensor"] } } },
       // A weather station's light (#80): two roles of `entities`, picked here too, detected when left empty; its
-      // thermometer and hygrometer (#94), in place of the weather entity's readings, only when picked.
+      // thermometer and hygrometer (#94), in place of the weather entity's readings, with per-role overrides.
       {
         name: "entities",
         type: "expandable",
@@ -72,6 +72,9 @@ export class WxCardEditor extends HTMLElement {
         schema: [
           { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
           { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
+          ...["apparent_temperature", "dew_point", "wind_speed", "wind_gust_speed", "wind_bearing"].map((name) => ({
+            name, selector: { entity: { domain: "sensor" } },
+          })),
           { name: "illuminance", selector: { entity: { domain: "sensor", device_class: "illuminance" } } },
           { name: "irradiance", selector: { entity: { domain: "sensor", device_class: "irradiance" } } },
         ],
