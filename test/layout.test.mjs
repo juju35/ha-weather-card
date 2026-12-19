@@ -238,3 +238,39 @@ test("layout: an update of hass with the focus in the card does not scroll the p
   assert.equal(out.focused, "refresh", "the focus is back on the refresh button");
   assert.equal(out.y1, out.y0, "the page did not scroll");
 });
+
+test("full screen detail: the page behind is blurred only when the theme lets it show through", { skip }, async () => {
+  const page = await harness.openPage(browser, { theme: "light", width: 600, now: harness.DAY });
+  const hass = mock.mockHass("en", {}, harness.DAY);
+  await harness.addCards(page, [{ tag: "weather-plus-card", config: { animations: false }, hass, open: '[data-action="popup"]' }]);
+  // The filter behind the open detail; with `color`, once the theme's background is that colour and the card redrawn.
+  const filter = (color) =>
+    page.evaluate((color) => {
+      if (color) {
+        document.documentElement.style.setProperty("--primary-background-color", color);
+        const card = document.querySelector("weather-plus-card");
+        card._sig = null;
+        card._update();
+      }
+      const blur = getComputedStyle(document.querySelector(".weather-plus-popup").shadowRoot.querySelector(".blur"));
+      return blur.display === "none" ? "none" : blur.backdropFilter;
+    }, color);
+  assert.equal(await filter(), "none", "opaque theme, on opening");
+  // The opacity of the blur `ms` after the opening, with a translucent theme.
+  const at = (ms) =>
+    page.evaluate((ms) => {
+      const popup = document.querySelector(".weather-plus-popup");
+      popup.classList.remove("solid");
+      const blur = popup.shadowRoot.querySelector(".blur");
+      for (const a of blur.getAnimations()) {
+        a.pause();
+        a.currentTime = ms;
+      }
+      return getComputedStyle(blur).opacity;
+    }, ms);
+  for (const ms of [0, 50, 100]) assert.equal(await at(ms), "0", `translucent theme, ${ms} ms after the opening`);
+  assert.equal(await at(200), "1", "translucent theme, opened");
+  for (const color of ["rgba(232, 234, 237, .5)", "transparent", "color-mix(in srgb, #e8eaed 50%, transparent)"]) assert.equal(await filter(color), "blur(24px)", color);
+  for (const color of ["#111111", "color-mix(in srgb, #e8eaed 50%, #000)"]) assert.equal(await filter(color), "none", color);
+  await page.close();
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.20.1 - 2026-12-19
+
+### Fixes
+- Full screen: no more stutter on large windows with an opaque theme, and a smoother opening with every theme. The page behind was blurred again on every frame of the animations although the detail hid it; it is now blurred only when the theme's background colour is translucent, and the blur fades in during the opening.
+
 ## 1.20.0 - 2026-12-16
 
 ### Features

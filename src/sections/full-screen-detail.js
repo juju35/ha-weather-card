@@ -2,9 +2,13 @@
 export const WX_POPUP_STYLES = `
   :host { all: initial; display: block; font-family: var(--paper-font-body1_-_font-family, var(--ha-font-family-body, Roboto, sans-serif));
           color: var(--primary-text-color); -webkit-font-smoothing: antialiased; }
-  /* The theme's card colour may be translucent: a blurred, darkened page behind and a solid colour under it keep it opaque. */
-  .backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
-              animation: wx-fade .2s ease-out both; }
+  /* The theme's colours may be translucent: a blurred, darkened page behind keeps the detail readable. The blur is
+     computed again on every frame drawn. Under an opaque sheet (.solid, see _fitBackdrop) it would not show: no blur.
+     Where it shows, it is a layer of its own that fades in during the second half of the opening: at opacity 0 it costs
+     almost nothing, so the detail shows up sooner. */
+  .blur { position: fixed; inset: 0; z-index: 9999; -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); animation: wx-fade .1s linear .1s both; }
+  :host(.solid) .blur { display: none; }
+  .backdrop { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.6); animation: wx-fade .2s ease-out both; }
   .sheet { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; animation: wx-sheet .28s cubic-bezier(.2,.8,.2,1) both;
            background: linear-gradient(var(--card-background-color, #fff), var(--card-background-color, #fff)), var(--primary-background-color, #fafafa); }
   ha-card.popup { --ha-card-border-radius: 0; --ha-card-box-shadow: none; border-radius: 0; box-shadow: none; background: transparent; border: none;
@@ -43,5 +47,5 @@ export const WX_POPUP_STYLES = `
   }
   @media (min-width: 1200px) { .popup .flow { columns: 3 340px; } }
   @keyframes wx-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .backdrop, .sheet { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .blur, .backdrop, .sheet { animation: none !important; } }
 `;
