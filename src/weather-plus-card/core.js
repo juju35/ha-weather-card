@@ -1391,17 +1391,28 @@ export class WeatherPlusCard extends WxElement {
         },
         !this._byPointer,
       );
+      this._fitBackdrop();
       this._fitPill();
       return;
     }
     root.innerHTML =
       `<style>${WX_STYLES}${WX_POPUP_STYLES}</style><style class="wx-color">${color}</style>` +
-      `<div class="backdrop"><div class="sheet" role="dialog" aria-modal="true" aria-label="${wxEsc(m.name)}">` +
+      `<div class="blur"></div><div class="backdrop"><div class="sheet" role="dialog" aria-modal="true" aria-label="${wxEsc(m.name)}">` +
       `<ha-card class="${cls}">${content}</ha-card></div></div>`;
     const parts = { color: root.querySelector?.("style.wx-color"), sheet: root.querySelector?.(".sheet"), card: root.querySelector?.("ha-card.popup") };
     this._popupParts = parts.color && parts.sheet && parts.card ? parts : null;
+    this._fitBackdrop();
     this._fitPill();
     if (parts.card) this._resize?.observe(parts.card);
+  }
+
+  // The page behind the detail is only blurred when the theme's background colour lets it show through. A computed
+  // colour has an alpha as rgba(…) or after a slash.
+  _fitBackdrop() {
+    const sheet = this._popupParts?.sheet;
+    if (!sheet || typeof getComputedStyle !== "function") return;
+    const color = getComputedStyle(sheet).backgroundColor;
+    this._popup.classList.toggle("solid", !!color && !/^rgba|\/|transparent/.test(color));
   }
 
   // The status pill's place on the card's header and on the detail's (see wxPlacePill).
