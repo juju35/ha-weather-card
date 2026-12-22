@@ -188,6 +188,12 @@ test("alerts: PyroVeille's wildfires and CrueVeille's flood risk (#101)", () => 
   assert.equal(ent.flood, "binary_sensor.river_alerte_inondation");
   // The local risk of flood is not the overall pollen risk.
   assert.equal(ent.pollen_risk, "sensor.pollens_75_risklevel");
+  // A pollen sensor that also names its station stays one.
+  const pollen = makeHass();
+  for (const [id, st] of Object.entries(pollen.states)) if (id.startsWith("sensor.pollens_75")) st.attributes.station_code = "X9";
+  const kept = lib.wxResolve(pollen, "weather.paris");
+  assert.equal(kept.pollen_risk, "sensor.pollens_75_risklevel");
+  assert.equal(kept.pollen.length, 8);
   const one = html(card({}, make([near], "warning")));
   assert.match(one, /s-alerts.*Wildfire 12 km away.*Flood risk: orange/);
   assert.match(one, /title="Pinewood"/);

@@ -187,7 +187,7 @@ export function wxFindPollen(hass, sensors) {
     if (!id.startsWith("sensor.")) continue;
     const st = hass.states[id];
     // CrueVeille's local risk of flood reads like an overall pollen risk.
-    if (hass.entities?.[id]?.platform === "vigicrues_alert" || st.attributes.station_code != null) continue;
+    if (hass.entities?.[id]?.platform === "vigicrues_alert" || (st.attributes.station_code != null && wxFloodLevel(st) != null)) continue;
     const oid = wxNorm(id.split(".")[1]);
     const text = `${oid} ${wxNorm(st.attributes.friendly_name)}`;
     if (WX_POLLEN_RISK.test(text)) {
