@@ -4,7 +4,7 @@
 // registry translation_key, then by the entity_id (English and French slugs), then by its attributes. Several matches:
 // the one on the weather entity's device first.
 import { wxNorm, wxNumber, wxUnavailable } from "./shadow-dom-patching.js";
-import { wxAlertLevel, wxFindPollutants, wxPhenomenon, wxPollenLevel } from "./scales.js";
+import { wxAlertLevel, wxFindPollutants, wxFloodLevel, wxPhenomenon, wxPollenLevel } from "./scales.js";
 
 export const WX_POLLEN_SPECIES = [
   ["alder", /aulne|alder/],
@@ -49,6 +49,18 @@ export const WX_ROLES = {
       (typeof st.attributes.phenomenes === "object" || Object.keys(st.attributes).some((k) => wxPhenomenon(k))),
   },
   vigieau: { keys: ["alert_level"], id: /vigieau|secheresse|drought|restrictions?_(d_)?eau|water_restriction|alert_level_in/, not: /numerique|numeric/ },
+  // PyroVeille's *nearby fire* alert (its fires in `alerts`, the nearest first) and CrueVeille's *flood alert* (its local
+  // risk and its river station), #101. Off, they are still there: read by their attributes.
+  fire: {
+    keys: ["nearby_fire"],
+    id: /alerte_incendie_proche|nearby_fire/,
+    test: (st) => Array.isArray(st.attributes.alerts) && st.attributes.radius_km != null,
+  },
+  flood: {
+    keys: ["flood_alert"],
+    id: /alerte_inondation|flood_alert/,
+    test: (st, id) => id.startsWith("binary_sensor.") && wxFloodLevel(st) != null && st.attributes.station_code != null,
+  },
   // Blitzortung's counter, or a storm sensor carrying its strikes (Niak Weather: eclairs_20_min).
   lightning_counter: {
     keys: ["lightning_counter"],
@@ -174,6 +186,8 @@ export function wxFindPollen(hass, sensors) {
   for (const id of sensors) {
     if (!id.startsWith("sensor.")) continue;
     const st = hass.states[id];
+    // CrueVeille's local risk of flood reads like an overall pollen risk.
+    if (hass.entities?.[id]?.platform === "vigicrues_alert" || (st.attributes.station_code != null && wxFloodLevel(st) != null)) continue;
     const oid = wxNorm(id.split(".")[1]);
     const text = `${oid} ${wxNorm(st.attributes.friendly_name)}`;
     if (WX_POLLEN_RISK.test(text)) {

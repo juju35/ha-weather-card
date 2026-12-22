@@ -30,6 +30,17 @@ export function wxAlertChips(card, m, { onlyActive = false } = {}) {
     // No "no warning" chip while the warning banner (warning_entities) shows one.
     if (!active.length && !onlyActive && !m.warnings?.length) out.push(wxChip("mdi:shield-check-outline", card._t("no_alert"), { color: WX_ALERT_COLORS[1], cls: "tint", more: al.entity }));
   }
+  if (m.fire) out.push(wxChip("mdi:fire-alert", m.fire.text, { color: m.fire.color, cls: "tint pulse", more: m.fire.entity, title: m.fire.title }));
+  if (m.flood) {
+    out.push(
+      wxChip("mdi:home-flood", m.flood.text, {
+        color: WX_ALERT_COLORS[m.flood.level],
+        cls: `tint lvl${m.flood.level}${m.flood.level >= 3 ? " pulse" : ""}`,
+        more: m.flood.entity,
+        title: m.flood.title,
+      }),
+    );
+  }
   const vg = m.vigieau;
   if (vg && (vg.level >= 1 || !onlyActive)) {
     out.push(
