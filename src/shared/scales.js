@@ -140,6 +140,13 @@ export function wxDroughtLevel(v) {
   return null;
 }
 
+// CrueVeille's local risk of flood, on the colours of the weather warnings: 1 clear (green), 2 watch, 3 warning, 4 critical.
+export const WX_FLOOD_RISKS = ["clear", "watch", "warning", "critical"];
+export function wxFloodLevel(st) {
+  const i = WX_FLOOD_RISKS.indexOf(st?.attributes?.risk_level ?? st?.state);
+  return i < 0 ? null : i + 1;
+}
+
 // Air quality on the European / Atmo index: 1 good … 6 extremely poor. An index sensor gives it directly (Atmo 1–6,
 // or a US AQI 0–500 mapped onto it); a concentration in µg/m³ is placed on the EAQI thresholds of its pollutant.
 export const WX_AQ_COLORS = ["", "#50f0e6", "#50ccaa", "#f0e641", "#ff5050", "#960032", "#872181"];

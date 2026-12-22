@@ -688,6 +688,37 @@ export class WeatherPlusCard extends WxElement {
     return { entity: ent.vigieau, level, restrictions };
   }
 
+  // The fires around the home, the ones over left out: how many, the nearest one's distance and town; null without any.
+  _fireModel(ent) {
+    const st = this._st(ent.fire);
+    if (wxUnavailable(st) || !Array.isArray(st.attributes.alerts)) return null;
+    const fires = st.attributes.alerts.filter((f) => f && typeof f === "object" && f.status !== "inactive");
+    if (!fires.length) return null;
+    const dist = (f) => wxNumber(f.distance_km) ?? Number.POSITIVE_INFINITY;
+    const near = fires.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+    const d = Number.isFinite(dist(near)) ? `${wxFmtNum(this._fmtLang(), dist(near), 0)} km` : "";
+    const n = fires.length;
+    return {
+      entity: ent.fire,
+      text: n > 1 ? this._t(d ? "fires_near" : "fires", { n, d }) : d ? this._t("fire_near", { d }) : this._t("fires", { n }),
+      title: String(near.commune || near.title || ""),
+      // Reported, not confirmed yet: orange instead of red.
+      color: WX_ALERT_COLORS[fires.some((f) => f.status !== "reported") ? 4 : 3],
+    };
+  }
+
+  // The local risk of flood from watch up, with its river station and the water's rise; null when clear.
+  _floodModel(ent) {
+    const st = this._st(ent.flood);
+    const level = wxUnavailable(st) ? null : wxFloodLevel(st);
+    if (level == null || level < 2) return null;
+    const a = st.attributes;
+    const water = wxNumber(a.water_level_m);
+    const rise = wxNumber(a.rise_cm_h);
+    const parts = [a.station_name, water != null && `${wxFmtNum(this._fmtLang(), water, 2)} m`, rise != null && `${rise > 0 ? "+" : ""}${wxFmtNum(this._fmtLang(), rise, 1)} cm/h`];
+    return { entity: ent.flood, level, text: this._t("flood_risk", { v: this._t(`lvlw_${level}`) }), title: parts.filter(Boolean).join(" · ") };
+  }
+
   // The moon: its phase drawn from its age, named by the Moon integration when it is there (same phase, its words);
   // mirrored in the southern hemisphere. Lunar Phase, when it is there, gives the age, the light, moonrise / moonset
   // and the next full and new moons; what it lacks is computed as without it.
@@ -922,6 +953,8 @@ export class WeatherPlusCard extends WxElement {
       alerts: this._alertModel(ent),
       warnings: wxWarnings(hass, ent.warnings),
       vigieau: this._droughtModel(ent),
+      fire: this._fireModel(ent),
+      flood: this._floodModel(ent),
       lightning,
       storm: storm ? wxTime(this._fmtLang(), storm.datetime, true, tf) : null,
       pollen: this._pollenModel(ent),
@@ -936,10 +969,13 @@ export class WeatherPlusCard extends WxElement {
     };
   }
 
-  // The status pill: the highest weather warning, else lightning nearby, else the condition.
+  // The status pill: the highest weather warning, else a fire nearby, a flood risk from orange, lightning nearby, else
+  // the condition.
   _status(m) {
     const top = Math.max(0, ...(m.alerts?.phenomena || []).map((p) => p.level), ...m.warnings.map((w) => w.level));
     if (top >= 2) return { text: this._t("vigilance_level", { v: this._t(`lvl_${top}`) }), color: WX_ALERT_COLORS[top], alert: true };
+    if (m.fire) return { text: m.fire.text, color: m.fire.color, alert: true };
+    if (m.flood?.level >= 3) return { text: m.flood.text, color: WX_ALERT_COLORS[m.flood.level], alert: true };
     if (m.lightning?.count > 0 && m.lightning.dist != null) {
       return { text: this._t("lightning_near", { d: `${wxFmtNum(m.fmt, m.lightning.dist, 0)} ${m.lightning.unit}` }), color: WX_BOLT_COLOR, alert: true };
     }

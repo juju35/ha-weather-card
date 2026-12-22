@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.0 - 2026-12-22
+
+### Features
+- Weather alerts: the **wildfires** around the home from PyroVeille (how many, the distance of the nearest one, its town in the tooltip; orange while only reported, red once active) and the **flood risk** of the local river from CrueVeille (yellow, orange or red, with the station, the water level and its rise in the tooltip). Both are found by themselves, or set with the `fire` and `flood` roles of `entities`; nothing shows while all is calm. A fire, or a flood risk from orange, takes the status pill when there is no weather warning (#101).
+
 ## 1.20.1 - 2026-12-19
 
 ### Fixes

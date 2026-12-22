@@ -172,6 +172,42 @@ test("card: sections follow `sections`, and hide without data", () => {
   assert.match(bare, /s-uv/); // from the weather entity's uv_index
 });
 
+test("alerts: PyroVeille's wildfires and CrueVeille's flood risk (#101)", () => {
+  const calm = { "sensor.75_weather_alert": { state: "Vert", "Vent violent": "Vert", Orages: "Vert" } };
+  const make = (fires, risk, lang = "en") => {
+    const h = makeHass(lang, calm);
+    h.states["binary_sensor.pyroveille_alerte_incendie_proche"] = { entity_id: "binary_sensor.pyroveille_alerte_incendie_proche", state: fires.length ? "on" : "off", attributes: { count: fires.length, radius_km: 30, nearest: fires[0] || null, alerts: fires } };
+    h.states["binary_sensor.river_alerte_inondation"] = { entity_id: "binary_sensor.river_alerte_inondation", state: risk === "clear" ? "off" : "on", attributes: { risk_level: risk, alert_reason: "", station_code: "X1", station_name: "Old bridge", water_level_m: 2.314, rise_cm_h: 12.5 } };
+    h.states["sensor.river_risk_level"] = { entity_id: "sensor.river_risk_level", state: risk, attributes: { station_code: "X1", station_name: "Old bridge" } };
+    return h;
+  };
+  const near = { id: "1", commune: "Pinewood", status: "active", distance_km: 11.6 };
+  const far = { id: "2", commune: "Hilltop", status: "reported", distance_km: 24 };
+  const ent = lib.wxResolve(make([near], "warning"), "weather.paris");
+  assert.equal(ent.fire, "binary_sensor.pyroveille_alerte_incendie_proche");
+  assert.equal(ent.flood, "binary_sensor.river_alerte_inondation");
+  // The local risk of flood is not the overall pollen risk.
+  assert.equal(ent.pollen_risk, "sensor.pollens_75_risklevel");
+  const one = html(card({}, make([near], "warning")));
+  assert.match(one, /s-alerts.*Wildfire 12 km away.*Flood risk: orange/);
+  assert.match(one, /title="Pinewood"/);
+  assert.match(one, /title="Old bridge · 2\.31 m · \+12\.5 cm\/h"/);
+  // The fire takes the status pill, before the flood risk and the lightning.
+  assert.match(one, /class="stt">Wildfire 12 km away</);
+  assert.match(html(card({}, make([], "critical"))), /class="stt">Flood risk: red</);
+  // Two fires, whatever their order; the ones over left out; reported only: orange.
+  assert.match(html(card({}, make([far, near], "clear"))), /Wildfires: 2, nearest 12 km away/);
+  assert.match(html(card({}, make([far, { ...near, status: "inactive" }], "clear"))), /--st-color:#fb8c00" title="Wildfire 24 km away"/);
+  assert.match(html(card({}, make([{ ...near, distance_km: null }], "clear"))), /Wildfires: 1</);
+  assert.match(html(card({}, make([near], "watch", "fr"))), /Incendie à 12 km.*Risque de crue : jaune/);
+  // Calm: nothing said, and `watch` leaves the pill to the lightning.
+  assert.doesNotMatch(html(card({}, make([], "clear"))), /Wildfire|Flood risk/);
+  assert.match(html(card({}, make([], "watch"))), /class="stt">Lightning 18 km away</);
+  // Turned off, or a sensor of one's own choice.
+  assert.doesNotMatch(html(card({ entities: { fire: false } }, make([near], "clear"))), /Wildfire/);
+  assert.match(html(card({ entities: { flood: "sensor.river_risk_level" } }, make([], "critical"))), /Flood risk: red/);
+});
+
 test("card: red warning, VigiEau crisis and an orange phenomenon pulse", () => {
   const out = html(
     card(
