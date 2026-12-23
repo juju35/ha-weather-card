@@ -707,11 +707,12 @@ export class WeatherPlusCard extends WxElement {
     };
   }
 
-  // The local risk of flood from watch up, with its river station and the water's rise; null when clear.
+  // The local risk of flood from watch up, with its river station and the water's rise; null when clear, when
+  // CrueVeille's alert is off, or when its station gives no water level.
   _floodModel(ent) {
     const st = this._st(ent.flood);
     const level = wxUnavailable(st) ? null : wxFloodLevel(st);
-    if (level == null || level < 2) return null;
+    if (level == null || level < 2 || !wxFloodActive(st)) return null;
     const a = st.attributes;
     const water = wxNumber(a.water_level_m);
     const rise = wxNumber(a.rise_cm_h);
