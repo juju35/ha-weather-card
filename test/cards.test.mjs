@@ -642,6 +642,19 @@ test("tomorrow: Atmo's J+1 air and pollen levels next to the titles, a worse tom
   assert.match(out, /s-alerts.*Air demain : mauvais.*Pollens demain : élevé/);
 });
 
+test("tomorrow: Atmo's J+1 levels not published yet (0, Indisponible) are left out, not read as good (#105)", () => {
+  const none = { state: 0, Libellé: "Indisponible" };
+  const out = html(card({}, makeHass("fr", { "sensor.atmo_france_qualite_globale_paris_j_1": none, "sensor.pollens_75_risklevel_j_1": none })));
+  assert.match(out, /Qualité de l&#39;air<\/span>/);
+  assert.match(out, /Pollens<\/span>/);
+  assert.doesNotMatch(out, /Demain : /);
+  // Today's missing the same way: the index comes from the pollutants that have a level.
+  const today = html(card({}, makeHass("en", { "sensor.atmo_france_qualite_globale_paris": none, "sensor.atmo_france_pm10_paris": none })));
+  assert.match(today, /s-air.*Moderate/);
+  // A 0 without that label is a real one: no pollen tomorrow.
+  assert.match(html(card({}, makeHass("fr", { "sensor.pollens_75_risklevel_j_1": { state: 0 } }))), /Demain : nul/);
+});
+
 test("astro: sunrise, sunset, dawn, dusk and golden hour in Paris, moonrise and moonset", () => {
   const f = (d) => d.toISOString().slice(11, 16);
   const day = new Date(Date.UTC(2026, 5, 21, 10));
