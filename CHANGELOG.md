@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.2 - 2026-12-23
+
+### Fixes
+- Air quality and pollen: no more "Tomorrow: good" while Atmo France has not published tomorrow's forecast yet. The integration then gives 0 with the label *Indisponible*, now read as no data: the "Tomorrow" chip waits for the real level. The same goes for a current level or a pollutant that is missing (#105).
+
 ## 1.21.1 - 2026-12-23
 
 ### Fixes

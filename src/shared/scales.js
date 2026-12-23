@@ -10,9 +10,14 @@ export const WX_UV = [
 ];
 export const wxUvLevel = (v) => (v == null ? null : WX_UV.findIndex((l) => v <= l.max + 0.49));
 
+// Atmo France gives 0 with the label "Indisponible" when a value is not published (tomorrow's until about noon, #105): no
+// data, not the lowest level. A 0 without that label stays a real one (no pollen for RNSA).
+const wxNotPublished = (state, attrs = {}) => wxNumber(state) === 0 && /^indispo/.test(wxNorm(attrs.Libellé ?? attrs.libelle));
+
 // Pollen on the Atmo scale, 0 none … 6 extremely high: RNSA and Google Pollen (0–5) share its first words, so their
 // numbers read the same; words in French or English.
 export function wxPollenLevel(state, attrs = {}) {
+  if (wxNotPublished(state, attrs)) return null;
   const n = wxNumber(state);
   if (n != null) return wxClamp(Math.round(n), 0, 6);
   const s = wxNorm(attrs.libelle || attrs.Libellé || attrs.category || state);
@@ -162,8 +167,8 @@ export const WX_EAQI = { pm25: [10, 20, 25, 50, 75], pm10: [20, 40, 50, 100, 150
 export const wxStep = (v, limits) => 1 + limits.filter((l) => v > l).length;
 export function wxAirLevel(st, pollutant) {
   const v = wxNum(st);
-  if (v == null) return null;
-  const a = st.attributes;
+  const a = st?.attributes;
+  if (v == null || wxNotPublished(v, a)) return null;
   const index = a.device_class === "aqi" || a.Libellé != null || a.libelle != null || !a.unit_of_measurement;
   if (index) return v <= 6 ? wxClamp(Math.round(v), 1, 6) : wxStep(v, [50, 100, 150, 200, 300]);
   return pollutant && WX_EAQI[pollutant] ? wxStep(v, WX_EAQI[pollutant]) : null;
