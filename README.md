@@ -275,7 +275,7 @@ npm run screenshots  # renders the cards with mock data into screenshots/, and t
 
 1. Bump `version` in `package.json`
 2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-weather-card/blob/main/CHANGELOG.md)
-3. Push to `main`: the **Release** workflow builds the bundle, creates the tag and the GitHub release with the changelog section as notes, and attaches `ha-weather-card.js`
+3. Merge to `main`, then run the **Release** workflow by hand (`gh workflow run release.yml`): it builds the bundle, creates the tag and the GitHub release with the changelog section as notes, and attaches `ha-weather-card.js`
 
 ## Translations
 
