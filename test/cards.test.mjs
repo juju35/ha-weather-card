@@ -214,6 +214,28 @@ test("alerts: PyroVeille's wildfires and CrueVeille's flood risk (#101)", () => 
   assert.match(html(card({ entities: { flood: "sensor.river_risk_level" } }, make([], "critical"))), /Flood risk: red/);
 });
 
+test("alerts: no flood risk without a recent water level, nor while CrueVeille's alert is off (#103)", () => {
+  const make = (state, attributes, risk = "watch") => {
+    const h = makeHass("fr");
+    h.states["binary_sensor.river_alerte_inondation"] = { entity_id: "binary_sensor.river_alerte_inondation", state, attributes: { risk_level: risk, station_code: "X1", station_name: "Old bridge", ...attributes } };
+    h.states["sensor.river_risk_level"] = { entity_id: "sensor.river_risk_level", state: risk, attributes: { station_code: "X1", alert_reason: attributes.alert_reason } };
+    return h;
+  };
+  const silent = { alert_reason: "aucune hauteur d'eau recente", water_level_m: null, rise_cm_h: null };
+  const rising = { alert_reason: "niveau en hausse", water_level_m: 0.5, rise_cm_h: 0.4 };
+  const own = { entities: { flood: "sensor.river_risk_level" } };
+  // The issue's case: the station sends nothing, the alert is off.
+  assert.doesNotMatch(html(card({}, make("off", silent))), /Risque de crue/);
+  // Alert level set to `watch`: on, but still without data.
+  assert.doesNotMatch(html(card({}, make("on", silent))), /Risque de crue/);
+  assert.doesNotMatch(html(card(own, make("off", silent))), /Risque de crue/);
+  // A slow rise below the chosen alert level says nothing; from that level, it shows.
+  assert.doesNotMatch(html(card({}, make("off", rising))), /Risque de crue/);
+  assert.match(html(card({}, make("on", rising))), /Risque de crue : jaune/);
+  assert.match(html(card(own, make("off", rising))), /Risque de crue : jaune/);
+  assert.match(html(card({}, make("on", { water_level_m: 3 }, "warning"))), /Risque de crue : orange/);
+});
+
 test("card: red warning, VigiEau crisis and an orange phenomenon pulse", () => {
   const out = html(
     card(

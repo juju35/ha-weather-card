@@ -146,6 +146,14 @@ export function wxFloodLevel(st) {
   const i = WX_FLOOD_RISKS.indexOf(st?.attributes?.risk_level ?? st?.state);
   return i < 0 ? null : i + 1;
 }
+// Whether that risk is worth a chip (#103). CrueVeille answers `watch` too when its station gives no recent water level
+// ("aucune hauteur d'eau recente"): no data, not a risk. And its alert stays off below the level chosen in its options.
+export function wxFloodActive(st) {
+  const a = st?.attributes || {};
+  if (st?.state === "off") return false;
+  const noData = ("water_level_m" in a && wxNumber(a.water_level_m) == null) || /^aucune hauteur/i.test(a.alert_reason || "");
+  return !(noData && wxFloodLevel(st) === 2);
+}
 
 // Air quality on the European / Atmo index: 1 good … 6 extremely poor. An index sensor gives it directly (Atmo 1–6,
 // or a US AQI 0–500 mapped onto it); a concentration in µg/m³ is placed on the EAQI thresholds of its pollutant.

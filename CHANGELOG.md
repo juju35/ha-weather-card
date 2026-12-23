@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.1 - 2026-12-23
+
+### Fixes
+- Flood risk: no more yellow chip when CrueVeille's station gives no recent water level (the integration then answers *watch*), nor while its *Alerte inondation* is off. The chip shows from the alert level chosen in CrueVeille's options, *warning* by default (#103).
+
 ## 1.21.0 - 2026-12-22
 
 ### Features
