@@ -614,25 +614,22 @@ export class WeatherPlusCard extends WxElement {
     return { up, rise, set, frac: (now - rise) / (set - rise || 1) };
   }
 
-  // Météo-France counts the minutes of its forecast from `forecast_time_ref`: they are moved to count from now, the
-  // cells already gone are dropped and the one under way starts now. The minutes past the end of the forecast stay as
-  // a blank cell (`na`), so that the bar keeps lining up with its 0-60 min ticks.
+  // Météo-France counts the minutes of its forecast from `forecast_time_ref`, JMA Weather from the time of its frames
+  // (see wxRainCells): they are moved to count from now, the cells already gone are dropped and the one under way starts
+  // now. The minutes past the end of the forecast stay as a blank cell (`na`), so that the bar keeps lining up with its
+  // 0-60 min ticks.
   _rainModel(ent) {
-    const st = this._st(ent.next_rain);
-    const f = st?.attributes["1_hour_forecast"];
-    if (!f || typeof f !== "object") return null;
-    const ref = Date.parse(st.attributes.forecast_time_ref);
-    const off = Number.isFinite(ref) ? Math.max(0, Math.floor((Date.now() - ref) / 60000)) : 0;
-    const cells = Object.entries(f)
-      .map(([k, v]) => ({ key: Number.parseInt(k, 10), level: wxRainLevel(v) }))
-      .filter((p) => Number.isFinite(p.key))
-      .sort((a, b) => a.key - b.key);
+    const src = wxRainCells(this._st(ent.next_rain));
+    if (!src) return null;
+    const { cells, to } = src;
+    const off = Number.isFinite(src.ref) ? Math.max(0, Math.floor((Date.now() - src.ref) / 60000)) : 0;
     const pts = cells
-      .map((p, i) => ({ k: String(p.key), min: Math.max(0, p.key - off), end: (cells[i + 1]?.key ?? 60) - off, level: p.level }))
+      .map((p, i) => ({ k: String(p.key), min: Math.max(0, p.key - off), end: (cells[i + 1]?.key ?? to) - off, level: p.level }))
       .filter((p) => p.end > 0);
     if (!pts.length) return null;
     const segments = pts.map((p) => ({ k: p.k, min: p.min, span: Math.max(1, p.end - p.min), level: p.level }));
-    if (off > 0) segments.push({ k: "na", min: 60 - off, span: off, level: 0, na: true });
+    const blank = 60 - (to - off);
+    if (blank > 0) segments.push({ k: "na", min: 60 - blank, span: blank, level: 0, na: true });
     const runLevel = (from) => {
       let lvl = 0;
       for (let i = from; i < pts.length && pts[i].level > 0; i++) lvl = Math.max(lvl, pts[i].level);
@@ -658,6 +655,7 @@ export class WeatherPlusCard extends WxElement {
   _alertModel(ent) {
     const st = this._st(ent.alert);
     if (wxUnavailable(st)) return null;
+    if (wxIsJmaWarning(st)) return this._jmaAlertModel(ent, st);
     const byKey = new Map();
     // Météo-France: one attribute per phenomenon; Niak Weather: a `phenomenes` map.
     const ph = st.attributes.phenomenes && typeof st.attributes.phenomenes === "object" ? st.attributes.phenomenes : st.attributes;
@@ -668,6 +666,21 @@ export class WeatherPlusCard extends WxElement {
       if ((byKey.get(p.key)?.level || 0) < level) byKey.set(p.key, { key: p.key, icon: p.icon, level });
     }
     return { entity: ent.alert, level: wxAlertLevel(st.state) || 1, phenomena: [...byKey.values()] };
+  }
+
+  // JMA Weather: its level is 0 with nothing in force, else the highest warning's (2 advisory … 5 emergency warning).
+  // A phenomenon the card has no words for keeps its official name; in Japanese, the official name is the tooltip.
+  _jmaAlertModel(ent, st) {
+    const n = wxNumber(st.state);
+    if (n == null) return null;
+    const byKey = new Map();
+    for (const x of n > 0 ? st.attributes.warnings : []) {
+      const w = wxJmaWarning(x, this._lang());
+      const key = w && (w.key ?? `jma_${x.phenomenon}`);
+      if (!w || (byKey.get(key)?.level || 0) >= w.level) continue;
+      byKey.set(key, { key, icon: w.icon, level: w.level, label: w.key ? undefined : w.name, title: w.official || undefined });
+    }
+    return { entity: ent.alert, level: wxJmaLevel(n) ?? 1, phenomena: [...byKey.values()] };
   }
 
   _droughtModel(ent) {
@@ -952,7 +965,7 @@ export class WeatherPlusCard extends WxElement {
       rain: this._rainModel(ent),
       chances,
       alerts: this._alertModel(ent),
-      warnings: wxWarnings(hass, ent.warnings),
+      warnings: wxWarnings(hass, ent.warnings, lang),
       vigieau: this._droughtModel(ent),
       fire: this._fireModel(ent),
       flood: this._floodModel(ent),

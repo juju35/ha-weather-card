@@ -946,7 +946,7 @@ test("discovery: invalidated when a tracked entity disappears, even with the sta
   assert.notEqual(el._entities().uv, "sensor.paris_uv");
 });
 
-const WX_LANGS = ["en", "fr", "de", "es", "sr", "sr-Latn", "it", "nl", "pt", "pl", "ro", "da", "sv", "bg", "ru", "uk", "hu", "sk", "cs", "sl", "lv", "el"];
+const WX_LANGS = ["en", "fr", "de", "es", "sr", "sr-Latn", "it", "nl", "pt", "pl", "ro", "da", "sv", "bg", "ru", "uk", "hu", "sk", "cs", "sl", "lv", "el", "ja"];
 
 test("i18n parity: every language has exactly the keys and placeholders of en, and no empty label", () => {
   const en = lib.WX_I18N.en;
@@ -989,6 +989,7 @@ test("editor: the language option lists every dictionary", () => {
   assert.equal(labels.ro, "Română");
   assert.equal(labels.uk, "Українська");
   assert.equal(labels.el, "Ελληνικά");
+  assert.equal(labels.ja, "日本語");
 });
 
 test("i18n: the full language when it has a dictionary, else the part before the dash, else English", () => {
@@ -1006,7 +1007,9 @@ test("i18n: the full language when it has a dictionary, else the part before the
   assert.equal(lang("sv-FI"), "sv");
   assert.equal(lang("ru-RU"), "ru");
   assert.equal(lang("el-GR"), "el");
-  assert.equal(lang("ja"), "en");
+  assert.equal(lang("ja"), "ja");
+  assert.equal(lang("ja-JP"), "ja");
+  assert.equal(lang("ko"), "en");
   assert.equal(lang("constructor"), "en");
   assert.equal(lib.wxLang({ language: "sr-Latn" }, { language: "fr" }), "sr-Latn", "the card's language comes first");
 });
@@ -1020,7 +1023,7 @@ test("i18n: Intl gets pt-PT for Portuguese, the full Home Assistant locale, and 
   assert.equal(loc({ language: "pt" }, { language: "fr" }), "pt-PT", "the card's language comes first");
   assert.equal(loc({ language: "de" }, { language: "pt-BR" }), "de");
   assert.equal(loc({}, { language: "sr-Latn" }), "sr-Latn");
-  assert.equal(loc({}, { language: "ja" }), "en");
+  assert.equal(loc({}, { language: "ko" }), "en");
   const h = html(card({}, makeHass("pt")));
   assert.ok(!/de (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\./.test(h), "no Brazilian dates");
 });
@@ -1535,6 +1538,7 @@ test("i18n: the lightning strikes follow each language's plural rules (1, 2, 5, 
     cs: ["1 úder", "údery: 2", "údery: 5", "údery: 21", "údery: 22"],
     lv: ["1 spēriens", "spērieni: 2", "spērieni: 5", "21 spēriens", "spērieni: 22"],
     bg: ["1 удар", "2 удара", "5 удара", "21 удара", "22 удара"],
+    ja: ["1回", "2回", "5回", "21回", "22回"],
   };
   for (const [lang, want] of Object.entries(cases)) {
     assert.deepEqual(

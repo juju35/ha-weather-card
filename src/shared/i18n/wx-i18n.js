@@ -22,6 +22,7 @@ import cs from "./cs.js";
 import sl from "./sl.js";
 import lv from "./lv.js";
 import el from "./el.js";
+import ja from "./ja.js";
 
 export const WX_I18N = {
   en,
@@ -46,4 +47,5 @@ export const WX_I18N = {
   sl,
   lv,
   el,
+  ja,
 };

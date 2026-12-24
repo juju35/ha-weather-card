@@ -1,10 +1,10 @@
 // ── Discovery ────────────────────────────────────────────────────────────────
 // Sensors of the integrations around the weather entity: Météo-France, OpenWeatherMap, Pirate Weather, AccuWeather,
-// Open-Meteo, OpenUV, Pollens / Atmo France / Google Pollen, VigiEau, Blitzortung, WAQI… Each role is looked up by its
+// Open-Meteo, OpenUV, Pollens / Atmo France / Google Pollen, VigiEau, Blitzortung, WAQI, JMA Weather… Each role is looked up by its
 // registry translation_key, then by the entity_id (English and French slugs), then by its attributes. Several matches:
 // the one on the weather entity's device first.
 import { wxNorm, wxNumber, wxUnavailable } from "./shadow-dom-patching.js";
-import { wxAlertLevel, wxFindPollutants, wxFloodLevel, wxPhenomenon, wxPollenLevel } from "./scales.js";
+import { wxAlertLevel, wxFindPollutants, wxFloodLevel, wxIsJmaRain, wxIsJmaWarning, wxPhenomenon, wxPollenLevel } from "./scales.js";
 
 export const WX_POLLEN_SPECIES = [
   ["alder", /aulne|alder/],
@@ -35,7 +35,12 @@ export const WX_ROLES = {
   uv: { keys: ["uv", "uv_index", "current_uv_index"], id: /(^|_)uv(_index|_indice)?$|indice_uv|current_uv_index/, not: /uv_max|max_uv|uv_forecast|forecast_uv/ },
   uv_max: { keys: ["max_uv_index"], id: /(max_uv|uv_max)/ },
   // Only a sensor with the minute-by-minute forecast: other integrations name a plain "rain in" duration next_rain too.
-  next_rain: { id: /next_rain|prochaine_pluie/, need: (st) => st.attributes["1_hour_forecast"] != null, test: (st) => st.attributes["1_hour_forecast"] != null },
+  // JMA Weather's `rain_next_hour` is found by its attributes, so a Météo-France sensor (by its id) comes first.
+  next_rain: {
+    id: /next_rain|prochaine_pluie/,
+    need: (st) => st.attributes["1_hour_forecast"] != null || wxIsJmaRain(st),
+    test: (st) => st.attributes["1_hour_forecast"] != null || wxIsJmaRain(st),
+  },
   rain_chance: { keys: ["rain_chance"], id: /rain_chance|risque_de_pluie|precipitation_probability|probabilite_de_pluie/ },
   snow_chance: { keys: ["snow_chance"], id: /snow_chance|risque_de_neige/ },
   freeze_chance: { keys: ["freeze_chance"], id: /freeze_chance|risque_de_gel/ },
@@ -44,9 +49,9 @@ export const WX_ROLES = {
     id: /weather_alert|vigilance_meteo|alerte_meteo|(^|_)vigilance($|_officielle)/,
     not: /vigieau|secheresse|drought|water|eau/,
     test: (st) =>
-      wxNumber(st.state) == null &&
-      wxAlertLevel(st.state) != null &&
-      (typeof st.attributes.phenomenes === "object" || Object.keys(st.attributes).some((k) => wxPhenomenon(k))),
+      (wxNumber(st.state) == null && wxAlertLevel(st.state) != null && (typeof st.attributes.phenomenes === "object" || Object.keys(st.attributes).some((k) => wxPhenomenon(k)))) ||
+      // JMA Weather's `warning_level` (a number, or unknown while its area is missing), found by its attributes.
+      wxIsJmaWarning(st),
   },
   vigieau: { keys: ["alert_level"], id: /vigieau|secheresse|drought|restrictions?_(d_)?eau|water_restriction|alert_level_in/, not: /numerique|numeric/ },
   // PyroVeille's *nearby fire* alert (its fires in `alerts`, the nearest first) and CrueVeille's *flood alert* (its local
