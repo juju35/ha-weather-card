@@ -26,6 +26,7 @@ export const WX_CARDINALS = {
   sl: ["S", "SSV", "SV", "VSV", "V", "VJV", "JV", "JJV", "J", "JJZ", "JZ", "ZJZ", "Z", "ZSZ", "SZ", "SSZ"],
   lv: ["Z", "ZZA", "ZA", "AZA", "A", "ADA", "DA", "DDA", "D", "DDR", "DR", "RDR", "R", "RZR", "ZR", "ZZR"],
   el: ["Β", "ΒΒΑ", "ΒΑ", "ΑΒΑ", "Α", "ΑΝΑ", "ΝΑ", "ΝΝΑ", "Ν", "ΝΝΔ", "ΝΔ", "ΔΝΔ", "Δ", "ΔΒΔ", "ΒΔ", "ΒΒΔ"],
+  ja: ["北", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南", "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西"],
 };
 
 // A wind bearing in degrees, or already a cardinal point ("NW"), as { deg, label }.

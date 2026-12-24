@@ -61,6 +61,56 @@ export const wxPhenomenon = (name) => {
   return WX_PHENOMENA.find((p) => p.re.test(n));
 };
 
+// The Japan Meteorological Agency (JMA Weather integration): its `phenomenon` slugs on the phenomena above, plus four the
+// other providers do not have. Those have no `re`: they are only reached through this table, so that Météo-France's
+// and Niak's attribute names are still read as before.
+export const WX_JMA_EXTRA = [
+  { key: "landslide", icon: "mdi:landslide" },
+  { key: "fog", icon: "mdi:weather-fog" },
+  { key: "dry_air", icon: "mdi:water-percent-alert" },
+  { key: "frost", icon: "mdi:snowflake-alert" },
+];
+export const WX_JMA_PHENOMENA = {
+  rain: "rain_flood",
+  landslide: "landslide",
+  tide: "waves",
+  wind: "wind",
+  wind_snow: "snow_ice",
+  snow: "snow_ice",
+  wave: "waves",
+  thunder: "thunderstorm",
+  snow_melting: "snow_ice",
+  fog: "fog",
+  dry: "dry_air",
+  avalanche: "avalanche",
+  cold: "cold_wave",
+  frost: "frost",
+  ice_accretion: "snow_ice",
+  snow_accretion: "snow_ice",
+};
+export const wxJmaPhenomenon = (slug) => {
+  const key = Object.hasOwn(WX_JMA_PHENOMENA, slug) ? WX_JMA_PHENOMENA[slug] : undefined;
+  return [...WX_PHENOMENA, ...WX_JMA_EXTRA].find((p) => p.key === key);
+};
+// The JMA Weather warning sensor, recognised by its attributes: the warnings in force and whether its area is known.
+export const wxIsJmaWarning = (st) => Array.isArray(st?.attributes.warnings) && "area_missing" in st.attributes;
+// Its levels, 2 advisory, 3 warning, 4 danger warning, 5 emergency warning, on the card's four colours (red from 4).
+export const wxJmaLevel = (v) => {
+  const n = wxNumber(v);
+  return n == null || n < 2 ? null : Math.min(4, n);
+};
+// One of its warnings: the phenomenon on the card's keys (none when this version of the card does not know it), the
+// level, and the official name in Japanese or English (what a phenomenon of the card has no words for is shown by).
+export const wxJmaWarning = (w, lang) => {
+  const level = wxJmaLevel(w?.level);
+  // The integration lists what is in force; a lifted one (解除) is left out should it ever show up.
+  if (!level || w.status === "解除") return null;
+  const ph = wxJmaPhenomenon(w.phenomenon);
+  const ja = lang === "ja" ? w.name_ja : "";
+  const name = ja || w.name_en || w.name_ja || String(w.phenomenon || "");
+  return { key: ph?.key, icon: ph?.icon || "mdi:alert", level, name, official: ph ? ja : name };
+};
+
 // A CAP severity (Meteoalarm, NWS) on the warning scale: anything reported is yellow at least.
 export function wxSeverityLevel(v) {
   const s = wxNorm(v);
@@ -90,8 +140,9 @@ export function wxWarningType(v) {
 // - GeoSphere Austria Warnings: a level sensor ("none", "yellow"…) with the featured warning's `type` (storm, rain…);
 //   its warning counts are no level and are skipped.
 // - Anything else: on, or a level / severity, with a headline, title or event.
+// - JMA Weather (Japan): a `warnings` list of { phenomenon, level (2 advisory … 5 emergency), name_ja, name_en }.
 // The same warning from two entities (Meteoalarm and its national service) is shown once.
-export function wxWarnings(hass, ids) {
+export function wxWarnings(hass, ids, lang) {
   const out = [];
   const add = (entity, level, title, ph) => {
     if (!level || level < 2) return;
@@ -106,7 +157,18 @@ export function wxWarnings(hass, ids) {
     if (wxUnavailable(st) || st.state === "off") continue;
     const a = st.attributes;
     const list = [a.Alerts, a.alerts, a.warnings].find(Array.isArray);
-    if (list) {
+    if (wxIsJmaWarning(st)) {
+      // JMA Weather: in Japanese the title is the official name, else the card names the phenomenon. State 0: none in force.
+      // Without a name of its own, a phenomenon shows once, at its highest level (snow, wind with snow and snow
+      // accretion are all "snow and ice"): the same rule as the alerts chips.
+      const seen = new Set();
+      const rows = (wxNumber(st.state) > 0 ? list : []).map((x) => wxJmaWarning(x, lang)).filter(Boolean);
+      for (const w of rows.sort((x, y) => y.level - x.level)) {
+        if (!w.official && w.key && seen.has(w.key)) continue;
+        seen.add(w.key);
+        add(id, w.level, w.official, { key: w.key, icon: w.icon });
+      }
+    } else if (list) {
       for (const x of list) {
         if (x && typeof x === "object") add(id, levelOf(x) ?? wxNumber(x.level) ?? wxAlertLevel(x.level), x.Event ?? x.event ?? x.Headline ?? x.headline ?? x.title ?? x.name);
       }
@@ -212,4 +274,40 @@ export function wxRainLevel(v) {
   if (/moder|medium/.test(s)) return 2;
   if (/faible|light|pluie|rain/.test(s)) return 1;
   return 0;
+}
+
+// JMA Weather's rain of the next hour: `series` holds a frame every 5 minutes (`minutes` 0 … 60) with a `band` of
+// intensity, null for a frame that could not be read. (Its hourly `rain_outlook` has no `minutes`.) A band on the card's
+// levels by its lower bound: 0 none, 1 (0-1 mm/h) and 2 (1-5) light, 3 (5-10) moderate, 4 and up (10 mm/h and more, "rather
+// heavy rain" for the agency) heavy.
+export const wxIsJmaRain = (st) => Array.isArray(st?.attributes.series) && st.attributes.series.some((e) => typeof e?.minutes === "number" && "band" in e);
+export function wxJmaRainLevel(band) {
+  const n = wxNumber(band);
+  return n == null ? null : n <= 0 ? 0 : n <= 2 ? 1 : n === 3 ? 2 : 3;
+}
+
+// The cells of a "rain in the next hour" sensor, Météo-France's `1_hour_forecast` or JMA's `series`, as
+// { ref, cells: [{ key, level }] by minute, to }: the instant its minute 0 counts from (NaN when unknown), and the minute
+// where its last cell stops. JMA's frames that could not be read are left out: the cell before lasts until the next one
+// read, and when the last ones are missing the forecast ends 5 minutes after the last one read. The first one read starts
+// at minute 0, so that the bar still starts now.
+export function wxRainCells(st) {
+  const a = st?.attributes;
+  const f = a?.["1_hour_forecast"];
+  if (f && typeof f === "object") {
+    const cells = Object.entries(f)
+      .map(([k, v]) => ({ key: Number.parseInt(k, 10), level: wxRainLevel(v) }))
+      .filter((p) => Number.isFinite(p.key))
+      .sort((x, y) => x.key - y.key);
+    return { ref: Date.parse(a.forecast_time_ref), cells, to: 60 };
+  }
+  if (!wxIsJmaRain(st)) return null;
+  const frames = a.series.filter((e) => typeof e?.minutes === "number" && Number.isFinite(Date.parse(e.time)));
+  const cells = frames
+    .filter((e) => e.minutes >= 0 && e.minutes < 60 && wxJmaRainLevel(e.band) != null)
+    .map((e) => ({ key: e.minutes, level: wxJmaRainLevel(e.band) }))
+    .sort((x, y) => x.key - y.key);
+  const to = cells.length ? Math.min(60, cells[cells.length - 1].key + 5) : 60;
+  if (cells.length) cells[0].key = 0;
+  return { ref: frames.length ? Date.parse(frames[0].time) - frames[0].minutes * 60000 : Number.NaN, cells, to };
 }

@@ -26,7 +26,7 @@
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { parse } from "acorn";
 
-const LANGS = new Set(["en", "fr", "de", "es", "sr", "sr-Latn", "it", "nl", "pt", "pl", "ro", "da", "sv", "bg", "ru", "uk", "hu", "sk", "cs", "sl", "lv", "el"]);
+const LANGS = new Set(["en", "fr", "de", "es", "sr", "sr-Latn", "it", "nl", "pt", "pl", "ro", "da", "sv", "bg", "ru", "uk", "hu", "sk", "cs", "sl", "lv", "el", "ja"]);
 const keyName = (p) => (p.type === "Property" && !p.computed ? (p.key.name ?? p.key.value) : undefined);
 // A card is a classic script, or a module when it imports (an integration's card sharing helpers).
 const parseScript = (code) => {

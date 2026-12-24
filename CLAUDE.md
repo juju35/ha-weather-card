@@ -72,7 +72,7 @@ This builds on other Home Assistant integrations, so keep the `## Supported inte
 
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
-- Languages to keep in sync: en, fr, de, es, it, nl, pt, pl, sr, sr-Latn, ro, da, sv, bg, ru, uk, hu, sk, cs, sl, lv, el (no Irish or Maltese).
+- Languages to keep in sync: en, fr, de, es, it, nl, pt, pl, sr, sr-Latn, ro, da, sv, bg, ru, uk, hu, sk, cs, sl, lv, el, ja (no Irish or Maltese).
 - Card UI strings are split per language by `scripts/i18n-split.mjs`; the non-English outputs are generated — **do not hand-edit them**; a CI check fails if the split is stale.
 
 ## Screenshots — do not edit or commit them by hand

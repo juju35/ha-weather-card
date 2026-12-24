@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.22.0 - 2026-12-24
+
+### Features
+- **Japan Meteorological Agency**, through the [JMA Weather](https://github.com/glockpete/ha-jma) integration (`jma`). *Rain in the next hour*: its `rain_next_hour` sensor feeds the 5-minute timeline and the *Heavy rain in 15 min* headline, found by itself or set with the `next_rain` role (its hourly `rain_outlook` is not it); a frame the agency could not read is skipped, and when the last ones are missing the end of the bar stays blank instead of showing dry weather. *Weather warnings*: its `warning_level` sensor gives the alerts chips by phenomenon (rain, wind, thunder, snow, waves, landslide, fog, dry air, frost…), yellow for an advisory, orange for a warning, red from the danger level, and the status pill; set it in `warning_entities` for the banner, each row with its title, in Japanese the official one (注意報, 警報, 危険警報, 特別警報). A phenomenon the card does not know yet is shown under its own name. Four new phenomena are translated in every language: landslides, dense fog, dry air and frost.
+- **Japanese** (`ja`), the 23rd language, with its compass points and the editor's language list.
+
 ## 1.21.2 - 2026-12-23
 
 ### Fixes

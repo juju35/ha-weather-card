@@ -19,11 +19,11 @@ export function wxAlertChips(card, m, { onlyActive = false } = {}) {
     const active = al.phenomena.filter((p) => p.level >= 2).sort((a, b) => b.level - a.level);
     for (const p of active) {
       out.push(
-        wxChip(p.icon, card._t("ph_level", { p: card._t(`ph_${p.key}`), l: card._t(`lvlw_${p.level}`) }), {
+        wxChip(p.icon, card._t("ph_level", { p: p.label ?? card._t(`ph_${p.key}`), l: card._t(`lvlw_${p.level}`) }), {
           color: WX_ALERT_COLORS[p.level],
           cls: `tint lvl${p.level}${p.level >= 3 ? " pulse" : ""}`,
           more: al.entity,
-          title: `${card._t(`ph_title_${p.key}`)} · ${card._t("vigilance_level", { v: card._t(`lvl_${p.level}`) })}`,
+          title: `${p.title ?? card._t(`ph_title_${p.key}`)} · ${card._t("vigilance_level", { v: card._t(`lvl_${p.level}`) })}`,
         }),
       );
     }
