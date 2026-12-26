@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.0 - 2026-12-26
+
+### Features
+- **Warnings unavailable**: when a source of `warning_entities` (or `entities.alert`) does not answer, a discreet line under the header says *Warnings temporarily unavailable*, or *Warnings only partly available* while the others still answer; their warnings stay. A source that went away looked like a warning lifted. The last warning known is not kept, and the alerts section no longer says *No weather warning* meanwhile. The warning sensor found by the card says it in the alerts section (#114).
+
 ## 1.22.0 - 2026-12-24
 
 ### Features

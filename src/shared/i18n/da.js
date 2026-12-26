@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Varsel om tør luft",
   ph_title_frost: "Varsel om frost",
   no_alert: "Ingen vejrvarsler",
+  warnings_away: "Varsler midlertidigt utilgængelige",
+  warnings_partly_away: "Varsler kun delvist tilgængelige",
   drought: "Tørke: {v}",
   fire_near: "Naturbrand {d} væk",
   fires: "Naturbrande: {n}",

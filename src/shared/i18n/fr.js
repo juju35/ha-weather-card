@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Vigilance air sec",
   ph_title_frost: "Vigilance gel",
   no_alert: "Pas de vigilance particulière",
+  warnings_away: "Vigilances momentanément indisponibles",
+  warnings_partly_away: "Informations de vigilance partiellement disponibles",
   drought: "Sécheresse : {v}",
   fire_near: "Incendie à {d}",
   fires: "Incendies : {n}",

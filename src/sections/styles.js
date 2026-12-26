@@ -122,6 +122,9 @@ export const WX_STYLES = `${WX_SCENE_STYLES}
   .warning.lvl3 ha-icon, .warning.lvl4 ha-icon { animation: wx-blink 1.4s ease-in-out infinite; }
   .warnings-more { font-size: 11px; color: var(--secondary-text-color); padding-left: 14px; }
 
+  .warnings-away { display: flex; align-items: center; gap: 6px; padding: 0 2px; font-size: 12px; line-height: 1.35; color: var(--secondary-text-color); cursor: pointer; }
+  .warnings-away ha-icon { --mdc-icon-size: 16px; flex: none; }
+
   .section { display: flex; flex-direction: column; gap: 8px; }
   .section-title { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; text-transform: uppercase;
                    letter-spacing: .04em; color: var(--secondary-text-color); }

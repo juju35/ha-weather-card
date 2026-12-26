@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Upozorenje na suv vazduh",
   ph_title_frost: "Upozorenje na mraz",
   no_alert: "Nema meteoalarm upozorenja",
+  warnings_away: "Upozorenja su trenutno nedostupna",
+  warnings_partly_away: "Upozorenja su samo delimično dostupna",
   drought: "Suša: {v}",
   fire_near: "Požar na {d} udaljenosti",
   fires: "Požari: {n}",

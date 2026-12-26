@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Avertizare de aer uscat",
   ph_title_frost: "Avertizare de îngheț",
   no_alert: "Nicio avertizare meteo",
+  warnings_away: "Avertizări indisponibile momentan",
+  warnings_partly_away: "Avertizări disponibile doar parțial",
   drought: "Secetă: {v}",
   fire_near: "Incendiu la {d}",
   fires: "Incendii: {n}",

@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Figyelmeztetés száraz levegő miatt",
   ph_title_frost: "Figyelmeztetés fagy miatt",
   no_alert: "Nincs időjárási figyelmeztetés",
+  warnings_away: "A figyelmeztetések átmenetileg nem érhetők el",
+  warnings_partly_away: "A figyelmeztetések csak részben érhetők el",
   drought: "Aszály: {v}",
   fire_near: "Tűz {d} távolságban",
   fires: "Tüzek: {n}",

@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Výstraha před suchým vzduchem",
   ph_title_frost: "Výstraha před přízemním mrazem",
   no_alert: "Žádná meteorologická výstraha",
+  warnings_away: "Výstrahy jsou dočasně nedostupné",
+  warnings_partly_away: "Výstrahy jsou dostupné jen částečně",
   drought: "Sucho: {v}",
   fire_near: "Požár ve vzdálenosti {d}",
   fires: "Požáry: {n}",

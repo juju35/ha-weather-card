@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Waarschuwing voor droge lucht",
   ph_title_frost: "Waarschuwing voor vorst",
   no_alert: "Geen weerwaarschuwing",
+  warnings_away: "Waarschuwingen tijdelijk niet beschikbaar",
+  warnings_partly_away: "Waarschuwingen slechts deels beschikbaar",
   drought: "Droogte: {v}",
   fire_near: "Natuurbrand op {d}",
   fires: "Natuurbranden: {n}",

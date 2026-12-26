@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Ostrzeżenie przed suchym powietrzem",
   ph_title_frost: "Ostrzeżenie przed przymrozkami",
   no_alert: "Brak ostrzeżeń pogodowych",
+  warnings_away: "Ostrzeżenia chwilowo niedostępne",
+  warnings_partly_away: "Ostrzeżenia dostępne tylko częściowo",
   drought: "Susza: {v}",
   fire_near: "Pożar {d} stąd",
   fires: "Pożary: {n}",

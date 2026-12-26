@@ -27,9 +27,11 @@ export function wxAlertChips(card, m, { onlyActive = false } = {}) {
         }),
       );
     }
-    // No "no warning" chip while the warning banner (warning_entities) shows one.
-    if (!active.length && !onlyActive && !m.warnings?.length) out.push(wxChip("mdi:shield-check-outline", card._t("no_alert"), { color: WX_ALERT_COLORS[1], cls: "tint", more: al.entity }));
+    // No "no warning" chip while the warning banner (warning_entities) shows one, or a source of it does not answer.
+    if (!active.length && !onlyActive && !m.warnings?.length && !m.warningsAway?.away.length) out.push(wxChip("mdi:shield-check-outline", card._t("no_alert"), { color: WX_ALERT_COLORS[1], cls: "tint", more: al.entity }));
   }
+  // The detected warning sensor does not answer, and no line under the header says so already.
+  if (m.alertAway && !onlyActive && !m.warningsAway.away.length) out.push(wxChip("mdi:cloud-question-outline", card._t("warnings_away"), { more: m.ent.alert }));
   if (m.fire) out.push(wxChip("mdi:fire-alert", m.fire.text, { color: m.fire.color, cls: "tint pulse", more: m.fire.entity, title: m.fire.title }));
   if (m.flood) {
     out.push(

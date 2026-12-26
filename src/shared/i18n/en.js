@@ -151,6 +151,8 @@ export default {
   ph_title_dry_air: "Dry air warning",
   ph_title_frost: "Frost warning",
   no_alert: "No weather warning",
+  warnings_away: "Warnings temporarily unavailable",
+  warnings_partly_away: "Warnings only partly available",
   drought: "Drought: {v}",
   fire_near: "Wildfire {d} away",
   fires: "Wildfires: {n}",

@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Varning för torr luft",
   ph_title_frost: "Varning för frost",
   no_alert: "Inga vädervarningar",
+  warnings_away: "Varningar tillfälligt otillgängliga",
+  warnings_partly_away: "Varningar endast delvis tillgängliga",
   drought: "Torka: {v}",
   fire_near: "Skogsbrand {d} bort",
   fires: "Skogsbränder: {n}",

@@ -966,6 +966,9 @@ export class WeatherPlusCard extends WxElement {
       chances,
       alerts: this._alertModel(ent),
       warnings: wxWarnings(hass, ent.warnings, lang),
+      // The sources the config names, plus the detected warning sensor when it has a doubt to add in its section.
+      warningsAway: wxWarningsAway(hass, [...(ent.warnings || []), this._config.entities?.alert]),
+      alertAway: !!ent.alert && wxUnavailable(this._st(ent.alert)),
       vigieau: this._droughtModel(ent),
       fire: this._fireModel(ent),
       flood: this._floodModel(ent),
@@ -1155,7 +1158,8 @@ export class WeatherPlusCard extends WxElement {
   // The banner of the `warning_entities` under the header: one row per warning, in its level's colour, the highest
   // first (`max` rows); nothing when there is none.
   _warningBanner(m, max) {
-    if (!m.warnings.length) return "";
+    const note = this._warningsAwayNote(m);
+    if (!m.warnings.length) return note;
     const rows = m.warnings.slice(0, max).map((w) => {
       const level = this._t("vigilance_level", { v: this._t(`lvl_${w.level}`) });
       const title = w.title || (w.ph ? this._t(`ph_title_${w.ph}`) : level);
@@ -1165,7 +1169,18 @@ export class WeatherPlusCard extends WxElement {
       );
     });
     const more = m.warnings.length - max;
-    return `<div class="warnings" role="status" aria-label="${wxEsc(this._t("s_alerts"))}">${rows.join("")}${more > 0 ? `<div class="warnings-more">+${more}</div>` : ""}</div>`;
+    return `<div class="warnings" role="status" aria-label="${wxEsc(this._t("s_alerts"))}">${rows.join("")}${more > 0 ? `<div class="warnings-more">+${more}</div>` : ""}</div>${note}`;
+  }
+
+  // A discreet line while a source named in the config does not answer: no warning shown is then no all-clear (#114).
+  _warningsAwayNote(m) {
+    const { away, all } = m.warningsAway;
+    if (!away.length) return "";
+    const text = this._t(all ? "warnings_away" : "warnings_partly_away");
+    return (
+      `<div class="warnings-away" data-more="${wxEsc(away[0])}" role="button" tabindex="0" title="${wxEsc(`${text} · ${away.join(", ")}`)}">` +
+      `<ha-icon icon="mdi:cloud-question-outline"></ha-icon><span>${wxEsc(text)}</span></div>`
+    );
   }
 
   // The hero shared by the card and its full screen detail: the scene, the big temperature, the feels-like

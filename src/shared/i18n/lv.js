@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Brīdinājums par sausu gaisu",
   ph_title_frost: "Brīdinājums par salnu",
   no_alert: "Nav laikapstākļu brīdinājumu",
+  warnings_away: "Brīdinājumi īslaicīgi nav pieejami",
+  warnings_partly_away: "Brīdinājumi pieejami tikai daļēji",
   drought: "Sausums: {v}",
   fire_near: "Ugunsgrēks {d} attālumā",
   fires: "Ugunsgrēki: {n}",

@@ -151,6 +151,8 @@ export default {
   ph_title_dry_air: "乾燥の警戒情報",
   ph_title_frost: "霜の警戒情報",
   no_alert: "警報・注意報はありません",
+  warnings_away: "警報・注意報の情報を一時的に取得できません",
+  warnings_partly_away: "警報・注意報の情報は一部のみ取得できています",
   drought: "渇水: {v}",
   fire_near: "{d}先で山火事",
   fires: "山火事: {n}件",

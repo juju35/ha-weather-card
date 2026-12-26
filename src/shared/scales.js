@@ -193,6 +193,14 @@ export function wxWarnings(hass, ids, lang) {
   return out.sort((x, y) => y.level - x.level);
 }
 
+// The warning sources that do not answer (#114): `away` the entity ids, `all` when none is left to say there is no
+// warning. A warning seen before is not kept: only the doubt is told.
+export function wxWarningsAway(hass, ids) {
+  const list = [...new Set(ids)].filter(Boolean);
+  const away = list.filter((id) => wxUnavailable(hass?.states[id]));
+  return { away, all: away.length > 0 && away.length === list.length };
+}
+
 // VigiEau / Propluvia drought levels: 0 none … 4 crisis.
 export const WX_VG_COLORS = ["#43a047", "#fdd835", "#fb8c00", "#e53935", "#8e24aa"];
 export function wxDroughtLevel(v) {

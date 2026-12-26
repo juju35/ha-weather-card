@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Aviso por aire seco",
   ph_title_frost: "Aviso por heladas",
   no_alert: "Sin avisos meteorológicos",
+  warnings_away: "Avisos no disponibles por el momento",
+  warnings_partly_away: "Avisos disponibles solo en parte",
   drought: "Sequía: {v}",
   fire_near: "Incendio a {d}",
   fires: "Incendios: {n}",

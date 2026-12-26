@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Warnung vor trockener Luft",
   ph_title_frost: "Frostwarnung",
   no_alert: "Keine Wetterwarnung",
+  warnings_away: "Warnungen vorübergehend nicht verfügbar",
+  warnings_partly_away: "Warnungen nur teilweise verfügbar",
   drought: "Trockenheit: {v}",
   fire_near: "Waldbrand in {d} Entfernung",
   fires: "Waldbrände: {n}",

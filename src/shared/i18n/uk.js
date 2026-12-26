@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Попередження про сухе повітря",
   ph_title_frost: "Попередження про заморозки",
   no_alert: "Немає погодних попереджень",
+  warnings_away: "Попередження тимчасово недоступні",
+  warnings_partly_away: "Попередження доступні лише частково",
   drought: "Посуха: {v}",
   fire_near: "Пожежа за {d}",
   fires: "Пожежі: {n}",
