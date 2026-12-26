@@ -210,6 +210,7 @@ export default {
   popup_open: "Ecrã inteiro",
   popup_close: "Fechar",
   refresh: "Atualizar",
+  provider: "Fornecedor de previsões",
   refreshing: "A atualizar…",
   zoom_out: "Voltar à vista compacta",
   today: "Hoje",
@@ -271,4 +272,6 @@ export default {
   ed_irradiance_helper: "Um sensor em W/m²; vazio: detetado automaticamente",
   ed_warning_entities: "Faixa de avisos",
   ed_warning_entities_helper: "Entidades de avisos Meteoalarm, DWD, GeoSphere Austria, NWS ou Météo-France, mostradas como faixa sob o cabeçalho quando há um aviso",
+  ed_providers: "Outros fornecedores de previsões",
+  ed_providers_helper: "Entidades de meteorologia do mesmo local: toque no nome do fornecedor no cabeçalho para mudar, só neste dispositivo",
 };

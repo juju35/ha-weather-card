@@ -210,6 +210,7 @@ export default {
   popup_open: "Helskärm",
   popup_close: "Stäng",
   refresh: "Uppdatera",
+  provider: "Prognoskälla",
   refreshing: "Uppdaterar…",
   zoom_out: "Tillbaka till kompakt vy",
   today: "I dag",
@@ -271,4 +272,6 @@ export default {
   ed_irradiance_helper: "En W/m²-sensor; tom: hittas automatiskt",
   ed_warning_entities: "Varningsbanner",
   ed_warning_entities_helper: "Varningsentiteter från Meteoalarm, DWD, GeoSphere Austria, NWS eller Météo-France, visas som en banderoll under rubriken när det finns en varning",
+  ed_providers: "Andra prognoskällor",
+  ed_providers_helper: "Väderentiteter för samma plats: tryck på källans namn i rubriken för att byta, bara på den här enheten",
 };

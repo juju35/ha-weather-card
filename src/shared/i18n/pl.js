@@ -210,6 +210,7 @@ export default {
   popup_open: "Pełny ekran",
   popup_close: "Zamknij",
   refresh: "Odśwież",
+  provider: "Dostawca prognoz",
   refreshing: "Odświeżanie…",
   zoom_out: "Powrót do widoku kompaktowego",
   today: "Dziś",
@@ -271,4 +272,6 @@ export default {
   ed_irradiance_helper: "Czujnik W/m²; puste: wykrywany automatycznie",
   ed_warning_entities: "Baner ostrzeżeń",
   ed_warning_entities_helper: "Encje ostrzeżeń Meteoalarm, DWD, GeoSphere Austria, NWS lub Météo-France, wyświetlane jako baner pod nagłówkiem, gdy jest ostrzeżenie",
+  ed_providers: "Inni dostawcy prognoz",
+  ed_providers_helper: "Encje pogody dla tego samego miejsca: dotknij nazwy dostawcy w nagłówku, aby zmienić, tylko na tym urządzeniu",
 };

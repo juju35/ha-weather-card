@@ -91,6 +91,10 @@ const SETUPS = {
   }),
   card: card("weather-plus-card", ALL),
   mini: card("weather-plus-mini-card"),
+  // The list of forecast providers, open under the header
+  providers: (lang) => ({
+    cards: card("weather-plus-card", { sections: ["hourly"], providers: [{ entity: "weather.paris", name: "Météo-France" }, { entity: "weather.paris_open_meteo", name: "Open-Meteo" }] })(lang).cards.map((c) => ({ ...c, open: '[data-action="providers"]' })),
+  }),
   // The mini card expanded with its top right button: the full card, at the full card's width.
   "mini-zoom": (lang) => ({ cards: card("weather-plus-mini-card", ALL)(lang).cards.map((c) => ({ ...c, open: '[data-action="zoom"]' })) }),
   storm: card("weather-plus-card", { sections: ["alerts", "rain", "hourly"] }, STORM),
@@ -101,7 +105,7 @@ const SETUPS = {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   await shoot({
-    shots: [...pair("card"), ...pair("mini", { width: 380 }), ...pair("mini-zoom"), ...pair("storm"), ...pair("night", { now: NIGHT }), ...pair("conditions", { width: 640 }), ...pair("lunar-phase", { now: NIGHT }), ...pair("wind"), ...pair("standalone", { width: 760 })],
+    shots: [...pair("card"), ...pair("mini", { width: 380 }), ...pair("mini-zoom"), ...pair("storm"), ...pair("night", { now: NIGHT }), ...pair("conditions", { width: 640 }), ...pair("lunar-phase", { now: NIGHT }), ...pair("wind"), ...pair("providers"), ...pair("standalone", { width: 760 })],
     setup: (s, lang) => SETUPS[s.file.replace(/-dark$/, "")](lang),
   });
 

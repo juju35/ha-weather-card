@@ -216,6 +216,7 @@ export default {
   popup_open: "全画面",
   popup_close: "閉じる",
   refresh: "更新",
+  provider: "予報の提供元",
   refreshing: "更新中…",
   zoom_out: "コンパクト表示に戻る",
   today: "今日",
@@ -278,4 +279,6 @@ export default {
   ed_irradiance_helper: "W/m² のセンサー。空欄なら自動検出します",
   ed_warning_entities: "警報バナー",
   ed_warning_entities_helper: "Meteoalarm、DWD、GeoSphere Austria、NWS、Météo-France の警報エンティティ。警報があるときヘッダーの下にバナーで表示します",
+  ed_providers: "その他の予報の提供元",
+  ed_providers_helper: "同じ場所の天気エンティティ。ヘッダーの提供元名をタップすると、この端末でのみ切り替わります",
 };

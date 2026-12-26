@@ -210,6 +210,7 @@ export default {
   popup_open: "На весь екран",
   popup_close: "Закрити",
   refresh: "Оновити",
+  provider: "Джерело прогнозу",
   refreshing: "Оновлення…",
   zoom_out: "Повернутися до компактного вигляду",
   today: "Сьогодні",
@@ -271,4 +272,6 @@ export default {
   ed_irradiance_helper: "Датчик у W/m²; порожньо: визначається автоматично",
   ed_warning_entities: "Смуга попереджень",
   ed_warning_entities_helper: "Об'єкти попереджень Meteoalarm, DWD, GeoSphere Austria, NWS або Météo-France, показуються смугою під заголовком, коли є попередження",
+  ed_providers: "Інші джерела прогнозу",
+  ed_providers_helper: "Об’єкти погоди для того самого місця: торкніться назви джерела в заголовку, щоб змінити його, лише на цьому пристрої",
 };

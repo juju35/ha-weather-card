@@ -210,6 +210,7 @@ export default {
   popup_open: "Celá obrazovka",
   popup_close: "Zavrieť",
   refresh: "Obnoviť",
+  provider: "Zdroj predpovede",
   refreshing: "Obnovuje sa…",
   zoom_out: "Späť na kompaktné zobrazenie",
   today: "Dnes",
@@ -271,4 +272,6 @@ export default {
   ed_irradiance_helper: "Senzor vo W/m²; prázdne: zistí sa automaticky",
   ed_warning_entities: "Pás výstrah",
   ed_warning_entities_helper: "Entity výstrah Meteoalarm, DWD, GeoSphere Austria, NWS alebo Météo-France, zobrazené ako pás pod hlavičkou, keď platí výstraha",
+  ed_providers: "Ďalšie zdroje predpovede",
+  ed_providers_helper: "Entity počasia pre to isté miesto: zdroj zmeníte ťuknutím na jeho názov v hlavičke, len na tomto zariadení",
 };

@@ -210,6 +210,7 @@ export default {
   popup_open: "Fuld skærm",
   popup_close: "Luk",
   refresh: "Opdater",
+  provider: "Vejrudsigtskilde",
   refreshing: "Opdaterer…",
   zoom_out: "Tilbage til kompakt visning",
   today: "I dag",
@@ -271,4 +272,6 @@ export default {
   ed_irradiance_helper: "En W/m²-sensor; tom: findes automatisk",
   ed_warning_entities: "Varselbanner",
   ed_warning_entities_helper: "Varselentiteter fra Meteoalarm, DWD, GeoSphere Austria, NWS eller Météo-France, vist som et banner under overskriften, når der er et varsel",
+  ed_providers: "Andre vejrudsigtskilder",
+  ed_providers_helper: "Vejrentiteter for samme sted: tryk på kildens navn i toppen for at skifte, kun på denne enhed",
 };

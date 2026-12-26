@@ -31,15 +31,36 @@ export const WX_STYLES = `${WX_SCENE_STYLES}
   .trow { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .trow .name { flex: 0 1 auto; min-width: 0; }
   [data-wrap] .trow { display: contents; }
-  [data-wrap] .titles > .sub { order: 2; }
+  [data-wrap] .titles > :is(.sub, .srow) { order: 2; }
   [data-wrap] .titles .st { order: 3; align-self: flex-start; max-width: 100%; margin-top: 2px; }
   /* On its own line, under the subtitle, the banner's pill may run a little over the scene's lower left corner. */
   .banner[data-wrap] .titles .st { max-width: calc(100% + var(--wx-sw) / 2); }
   [data-dot] .st { padding: 4px; }
   [data-dot] .st .stt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  :host([hide-title]) .titles .name, :host([hide-subtitle]) .titles > .sub { display: none; }
+  :host([hide-title]) .titles .name, :host([hide-subtitle]) .titles .sub { display: none; }
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; color: var(--primary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; color: var(--secondary-text-color); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* The forecast provider's name, beside the subtitle: a tap opens the list of the others under the header. */
+  .srow { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .srow .sub { flex: 0 1 auto; min-width: 0; }
+  .prov { all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center; gap: 2px; flex: none; max-width: 100%; cursor: pointer;
+          font-size: 12px; font-weight: 500; color: var(--primary-text-color); }
+  /* A finger's target around the small text */
+  .prov::after { content: ""; position: absolute; inset: -8px -6px; }
+  .prov span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .prov ha-icon { --mdc-icon-size: 16px; flex: none; }
+  .banner .prov { font-size: 13px; color: inherit; }
+  .prov:hover span { text-decoration: underline; text-underline-offset: 2px; }
+  .prov:focus-visible, .provider:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; border-radius: 4px; }
+  .providers { display: flex; flex-direction: column; border: 1px solid var(--divider-color, rgba(127,127,127,.25)); border-radius: 10px; overflow: hidden; }
+  ha-card.mini .providers { margin: 10px 0 0; }
+  .provider { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 8px 12px;
+              cursor: pointer; font-size: 14px; color: var(--primary-text-color); }
+  .provider + .provider { border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+  .provider span { min-width: 0; overflow-wrap: anywhere; }
+  .provider ha-icon { --mdc-icon-size: 18px; flex: none; color: var(--primary-color, #03a9f4); }
+  .provider[aria-pressed="true"] { font-weight: 500; }
+  .provider:hover { background: color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
   /* The pill gives way only when the title is down to its 4 characters: then it ellipsizes its text, and on the
      narrowest cards shows its dot only (see @container). */
   .st { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: 0; box-sizing: border-box; overflow: hidden; padding: 1px 8px;

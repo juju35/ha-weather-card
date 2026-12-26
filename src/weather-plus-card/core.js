@@ -152,6 +152,7 @@ export class WeatherPlusCard extends WxElement {
     }
     this._sig = null;
     this._ent = null;
+    this._picked = undefined;
     this._update();
   }
 
@@ -203,6 +204,7 @@ export class WeatherPlusCard extends WxElement {
       window.removeEventListener("pointercancel", this._onPressEnd, true);
     }
     this._unwatchVisibility();
+    this._openProviders(false);
     this._unsubscribe();
     // The masonry view detaches every card and attaches it again when its column count changes (a phone turned to
     // landscape, a resized window): the full screen detail only closes if the card does not come back.
@@ -256,13 +258,89 @@ export class WeatherPlusCard extends WxElement {
     return "";
   }
 
+  _defaultId() {
+    return wxDefaultWeather(this._hass, this._config);
+  }
+
+  _providers() {
+    return this._config.providers ? wxProviders(this._hass, this._config) : [];
+  }
+
+  // The provider chosen in this browser, while it is one of the card's and exists; `entity` otherwise.
   _weatherId() {
-    return this._config.entity || wxFindWeather(this._hass);
+    const list = this._providers();
+    if (!list.length) return this._defaultId();
+    if (this._picked === undefined) this._picked = wxStoredProvider(list);
+    return list.some((p) => p.id === this._picked) && this._hass.states[this._picked] ? this._picked : this._defaultId();
+  }
+
+  // The name of the provider before the subtitle, which gives way to it: it opens the list of the others, under the header.
+  _providerButton() {
+    const list = this._providers();
+    if (!list.length) return "";
+    const id = this._weatherId();
+    const name = wxEsc(list.find((p) => p.id === id)?.name || id);
+    const label = wxEsc(this._t("provider"));
+    return `<button class="prov" data-action="providers" aria-expanded="${!!this._provOpen}" title="${label}" aria-label="${label}: ${name}"><span>${name}</span><ha-icon icon="${this._provOpen ? "mdi:chevron-up" : "mdi:chevron-down"}"></ha-icon></button>`;
+  }
+
+  _providerMenu() {
+    if (!this._provOpen) return "";
+    const id = this._weatherId();
+    const rows = this._providers().map(
+      (p) =>
+        `<button class="provider" data-action="provider" data-id="${wxEsc(p.id)}" aria-pressed="${p.id === id}"><span>${wxEsc(p.name)}</span>${p.id === id ? '<ha-icon icon="mdi:check"></ha-icon>' : ""}</button>`,
+    );
+    return `<div class="providers" role="group" aria-label="${wxEsc(this._t("provider"))}">${rows.join("")}</div>`;
+  }
+
+  // Open: a click elsewhere on the page or Escape closes it.
+  _openProviders(on) {
+    if (!!this._provOpen === on) return;
+    this._provOpen = on;
+    this._provWatch ??= wxWatchOutside(
+      (ev) => {
+        const path = ev.composedPath();
+        return !path.includes(this) && !(this._popup && path.includes(this._popup));
+      },
+      () => this._openProviders(false),
+    );
+    this._onProvKey ??= (ev) => {
+      if (ev.key !== "Escape") return;
+      ev.stopPropagation();
+      this._openProviders(false);
+      this._focusProvider();
+    };
+    if (on) {
+      this._provWatch.on();
+      window.addEventListener("keydown", this._onProvKey, true);
+    } else {
+      this._provWatch.off();
+      window.removeEventListener("keydown", this._onProvKey, true);
+    }
+    this._sig = null;
+    this._update();
+  }
+
+  _focusProvider() {
+    (this._popup?.shadowRoot || this.shadowRoot).querySelector?.(".prov")?.focus?.({ preventScroll: true });
+  }
+
+  _pickProvider(id) {
+    const list = this._providers();
+    if (!list.some((p) => p.id === id)) return;
+    this._picked = id;
+    wxStoreProvider(list, id);
+    this._ent = null;
+    this._subscribe();
+    this._openProviders(false);
   }
 
   _entities() {
     if (!this._ent || this._ent.weather !== this._weatherId()) {
-      this._ent = wxResolve(this._hass, this._weatherId(), this._config.entities, { wind: this._windShown() });
+      const id = this._weatherId();
+      this._ent = wxResolve(this._hass, this._defaultId(), this._config.entities, { wind: this._windShown() });
+      if (id !== this._ent.weather) this._ent = wxWithProvider(this._hass, this._ent, id, this._config.entities);
       // The warning banner's entities, tracked like the detected ones (signature, refresh).
       const warnings = [].concat(this._config.warning_entities || []).filter((id) => typeof id === "string" && id);
       if (warnings.length) this._ent.warnings = warnings;
@@ -534,7 +612,7 @@ export class WeatherPlusCard extends WxElement {
     const rain = this._rainModel(ent);
     const rainSig = rain && [rain.raining, rain.next != null];
     const windSig = ent.currentWind && this._windNow(ent, ent.currentWind);
-    const sig = JSON.stringify([this._fmtLang(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, windSig, states]);
+    const sig = JSON.stringify([this._fmtLang(), this._providers(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, windSig, states]);
     if (sig === this._sig) {
       this._patchSun(this._sunModel(ent));
       this._patchRain(rain);
@@ -1003,6 +1081,11 @@ export class WeatherPlusCard extends WxElement {
     return `${wxFmtNum(m.fmt, t, digits)}°`;
   }
 
+  // The title: the place, which stays the same whatever the provider.
+  _name(st) {
+    return this._config.name || wxWeatherName(this._st(this._defaultId()) || st) || this._t("title");
+  }
+
   // ── Render ──
   _render() {
     const c = this._config;
@@ -1019,7 +1102,7 @@ export class WeatherPlusCard extends WxElement {
       return;
     }
     if (wxUnavailable(st)) {
-      const name = c.name || wxWeatherName(st) || this._t("title");
+      const name = this._name(st);
       const off = this._t("unavailable");
       const header = this._illustrated()
         ? this._banner(
@@ -1029,12 +1112,12 @@ export class WeatherPlusCard extends WxElement {
         : `<div class="header"><div class="badge"><ha-icon icon="mdi:weather-cloudy-alert"></ha-icon></div>` +
           this._titles(wxEsc(ent.weather), name, "", { text: off, color: WX_IDLE, alert: false }) +
           `${this._refreshButton()}${this._zoomButton()}</div>`;
-      wxMorph(this.shadowRoot, `<style>${WX_STYLES}</style><style>:host{--wx-color:${WX_IDLE}}</style>${haCard}${header}</ha-card>`);
+      wxMorph(this.shadowRoot, `<style>${WX_STYLES}</style><style>:host{--wx-color:${WX_IDLE}}</style>${haCard}${header}${this._providerMenu()}</ha-card>`);
       this._closePopup();
       return;
     }
     const m = this._model();
-    m.name = c.name || wxWeatherName(st) || this._t("title");
+    m.name = this._name(st);
     m.status = this._status(m);
     m.still = still;
     m.illustrated = this._illustrated();
@@ -1044,7 +1127,7 @@ export class WeatherPlusCard extends WxElement {
       `<style>${WX_STYLES}</style><style>:host{--wx-color:${m.color}}</style>` +
       haCard +
       (!this._headerShown() ? "" : m.illustrated ? this._bannerOf(m, buttons) : this._header(m, { sub: m.status.alert && !this._compact(), buttons }));
-    const body = `${head}${this._warningBanner(m, this._compact() ? 1 : 4)}${this._compact() ? this._miniBody(m) : this._fullBody(m)}</ha-card>`;
+    const body = `${head}${this._headerShown() ? this._providerMenu() : ""}${this._warningBanner(m, this._compact() ? 1 : 4)}${this._compact() ? this._miniBody(m) : this._fullBody(m)}</ha-card>`;
     wxKeepView(
       this.shadowRoot,
       this.shadowRoot,
@@ -1065,9 +1148,11 @@ export class WeatherPlusCard extends WxElement {
   // The titles: the name and the status pill on the title row (the pill right after the name), the subtitle under
   // them. Where the pill goes is measured after each render (see wxPlacePill).
   _titles(more, name, sub, status) {
+    const line = sub ? `<div class="sub" title="${wxEsc(sub)}">${wxEsc(sub)}</div>` : "";
+    const prov = this._providerButton();
     return (
       `<div class="titles" data-more="${more}"><div class="trow"><div class="name">${wxEsc(name)}</div>${status ? this._pill(status) : ""}</div>` +
-      `${sub ? `<div class="sub" title="${wxEsc(sub)}">${wxEsc(sub)}</div>` : ""}</div>`
+      `${prov ? `<div class="srow">${prov}${line}</div>` : line}</div>`
     );
   }
 
@@ -1421,7 +1506,7 @@ export class WeatherPlusCard extends WxElement {
     const st = this._st(this._entities().weather);
     if (!st || wxUnavailable(st)) return;
     const m = this._model(true);
-    m.name = this._config.name || wxWeatherName(st) || this._t("title");
+    m.name = this._name(st);
     m.status = this._status(m);
     m.still = this._config.animations === false;
     const close = wxEsc(this._t("popup_close"));
@@ -1435,6 +1520,7 @@ export class WeatherPlusCard extends WxElement {
     const cls = `popup${m.still ? " still" : ""}`;
     const content =
       this._header(m, { sub: true, buttons: `${this._refreshButton()}<button class="close" data-action="close" title="${close}" aria-label="${close}"><ha-icon icon="mdi:close"></ha-icon></button>` }) +
+      this._providerMenu() +
       this._warningBanner(m, 10) +
       `<div class="top">${this._hero(m, { feelsAlways: true })}` +
       `<div class="side">${this._sections(m, this._popupShown, side)}</div></div>` +
@@ -1511,6 +1597,11 @@ export class WeatherPlusCard extends WxElement {
     this._pressing = false;
     if (ev.detail === 0) this._byPointer = false;
     const el = ev.composedPath().find((n) => n.dataset && (n.dataset.action || n.dataset.more));
+    // A click elsewhere on the card closes the list of providers, and does nothing else
+    if (this._provOpen && !["providers", "provider"].includes(el?.dataset.action)) {
+      this._openProviders(false);
+      return;
+    }
     if (!el) return;
     if (el.dataset.action === "zoom") {
       this._toggleZoom(ev);
@@ -1518,6 +1609,15 @@ export class WeatherPlusCard extends WxElement {
     }
     if (el.dataset.action === "popup") {
       this._openPopup();
+      return;
+    }
+    if (el.dataset.action === "providers") {
+      this._openProviders(!this._provOpen);
+      return;
+    }
+    if (el.dataset.action === "provider") {
+      this._pickProvider(el.dataset.id);
+      if (ev.detail === 0) this._focusProvider();
       return;
     }
     if (el.dataset.action === "refresh") {

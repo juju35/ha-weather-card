@@ -209,6 +209,7 @@ show_current: false
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `entity` | string | first `weather.*` | The weather entity |
+| `providers` | list | — | Other weather entities for the same place: their provider's name shows in the header, a tap switches (see [Several forecast providers](#several-forecast-providers)) |
 | `name` | string | its name | Card title |
 | `show_header` | boolean | `true` | Show the header (title, status pill, refresh and full screen buttons); `false` with `show_current: false` leaves the sections on their own. Full card only |
 | `show_current` | boolean | `true` | Show the weather now under the header (scene, temperature, chips). Full card only |
@@ -229,6 +230,19 @@ show_current: false
 | `entities` | map | detected | Overrides of the detected entities, by role (see [Supported integrations](#supported-integrations)); a role set to `false` is turned off (its detected sensor is not used, e.g. `illuminance: false` hides that chip); the editor picks `temperature`, `humidity`, `illuminance` and `irradiance` in its *Weather station* group, the other roles are YAML only. `temperature` and `humidity`: a local outdoor sensor shown in place of the weather entity's reading (both cards), never detected |
 | `language` | string | HA language | `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv`, `el` or `ja` |
 
+### Several forecast providers
+
+```yaml
+type: custom:weather-plus-card
+entity: weather.home            # the one shown by default
+providers:
+  - weather.home_open_meteo
+  - entity: weather.home_met    # with a name of your own
+    name: Met.no
+```
+
+The provider's name shows under the title; a tap opens the list. The weather now and the hourly and daily forecasts then come from the entity chosen. Your local station, the warnings, the rain in the next hour, the air, the pollen and the other sensors found around `entity` stay. The choice is kept in this browser only: `entity`, the other devices and your automations are left as they are. Without a name, it is the integration's, or the entity's when two come from the same integration. Without `entity`, the first one of the list is the default. Not shown with `show_header: false`.
+
 ## Screenshots
 
 | | Light | Dark |
@@ -238,6 +252,7 @@ show_current: false
 | Night | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/night.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/night-dark.png" alt="" width="315"> |
 | Wind rose from a weather station | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/wind.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/wind-dark.png" alt="" width="315"> |
 | Sections on their own | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/standalone.png" alt="" width="600"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/standalone-dark.png" alt="" width="600"> |
+| Forecast providers, the list open | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/providers.png" alt="" width="374"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/providers-dark.png" alt="" width="374"> |
 | Moon from Lunar Phase | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/lunar-phase.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/lunar-phase-dark.png" alt="" width="315"> |
 | Full screen | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup.png" alt="" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-dark.png" alt="" width="700"> |
 | Full screen, phone | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-phone.png" alt="" width="241"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-phone-dark.png" alt="" width="241"> |
