@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Предупреждение за сух въздух",
   ph_title_frost: "Предупреждение за слана",
   no_alert: "Няма метеорологични предупреждения",
+  warnings_away: "Предупрежденията са временно недостъпни",
+  warnings_partly_away: "Предупрежденията са достъпни само частично",
   drought: "Суша: {v}",
   fire_near: "Пожар на {d}",
   fires: "Пожари: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Цял екран",
   popup_close: "Затвори",
   refresh: "Обнови",
+  provider: "Източник на прогнозата",
   refreshing: "Обновяване…",
   zoom_out: "Обратно към компактния изглед",
   today: "Днес",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Сензор в W/m²; празно: открива се автоматично",
   ed_warning_entities: "Лента с предупреждения",
   ed_warning_entities_helper: "Обекти за предупреждения от Meteoalarm, DWD, GeoSphere Austria, NWS или Météo-France, показвани като лента под заглавието, когато има предупреждение",
+  ed_providers: "Други източници на прогнози",
+  ed_providers_helper: "Обекти за времето за същото място: докоснете името на източника в заглавието, за да го смените, само на това устройство",
 };

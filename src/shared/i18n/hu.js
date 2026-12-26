@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Figyelmeztetés száraz levegő miatt",
   ph_title_frost: "Figyelmeztetés fagy miatt",
   no_alert: "Nincs időjárási figyelmeztetés",
+  warnings_away: "A figyelmeztetések átmenetileg nem érhetők el",
+  warnings_partly_away: "A figyelmeztetések csak részben érhetők el",
   drought: "Aszály: {v}",
   fire_near: "Tűz {d} távolságban",
   fires: "Tüzek: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Teljes képernyő",
   popup_close: "Bezárás",
   refresh: "Frissítés",
+  provider: "Előrejelzés forrása",
   refreshing: "Frissítés…",
   zoom_out: "Vissza a kompakt nézethez",
   today: "Ma",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "W/m²-es érzékelő; üresen: automatikusan felismerve",
   ed_warning_entities: "Figyelmeztető sáv",
   ed_warning_entities_helper: "Meteoalarm, DWD, GeoSphere Austria, NWS vagy Météo-France figyelmeztetési entitások, sávként jelennek meg a fejléc alatt, ha van figyelmeztetés",
+  ed_providers: "További előrejelzési források",
+  ed_providers_helper: "Ugyanazon hely időjárás-entitásai: a váltáshoz koppintson a forrás nevére a fejlécben, csak ezen az eszközön",
 };

@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Предупреждение о сухом воздухе",
   ph_title_frost: "Предупреждение о заморозках",
   no_alert: "Нет погодных предупреждений",
+  warnings_away: "Предупреждения временно недоступны",
+  warnings_partly_away: "Предупреждения доступны лишь частично",
   drought: "Засуха: {v}",
   fire_near: "Пожар в {d}",
   fires: "Пожары: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Во весь экран",
   popup_close: "Закрыть",
   refresh: "Обновить",
+  provider: "Источник прогноза",
   refreshing: "Обновление…",
   zoom_out: "Вернуться к компактному виду",
   today: "Сегодня",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Датчик в W/m²; пусто: определяется автоматически",
   ed_warning_entities: "Полоса предупреждений",
   ed_warning_entities_helper: "Объекты предупреждений Meteoalarm, DWD, GeoSphere Austria, NWS или Météo-France, показываются полосой под заголовком, когда есть предупреждение",
+  ed_providers: "Другие источники прогноза",
+  ed_providers_helper: "Объекты погоды для того же места: нажмите на название источника в заголовке, чтобы сменить его, только на этом устройстве",
 };

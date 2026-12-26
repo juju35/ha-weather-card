@@ -59,6 +59,7 @@ Like the other `ha-*` cards: header with a status pill, illustration next to the
 
 - **Animated scene** for each condition, by day and by night (from `sun.sun`): the sun's rays turn and its glow breathes, at night the moon, in its real phase, shines among twinkling stars or peeks above the rain and storm clouds, tinted for the night, clouds drift, rain falls (harder when it pours), snow flutters down, hail bounces, lightning flashes over the cloud, fog rolls and the wind blows in gusts; a warning sign for exceptional weather. `animations: false` or the system's *reduce motion* setting keeps it still. The animations pause while the card is off-screen or the browser tab is hidden, and go on when it shows again
 - **Warning banner** (`warning_entities`): the warnings of Meteoalarm, DWD (Deutscher Wetterdienst), GeoSphere Austria, NWS alerts, Météo-France or JMA Weather (Japan) sensors under the header, one row per warning with its title, in its level's colour (yellow, orange, red), the highest first; a click opens its entity. The same warning from two services (Meteoalarm and the national one) shows once, and the alerts section no longer says there is no warning while the banner shows one. It hides itself when there is no warning
+- **Warnings unavailable**: when a source of `warning_entities` (or `entities.alert`) does not answer, a discreet line reads *Warnings temporarily unavailable*, or *Warnings only partly available* while the others still answer. The last warning known is not kept, and the alerts section no longer says there is no warning
 - The temperature in large (the weather entity's, or a local outdoor thermometer's: `entities.temperature`) with today's high and low, the feels-like temperature, and chips for humidity, wind (an arrow turned to its direction, gusts on hover), pressure (with its 3-hour trend from the history: rising, falling or steady), cloud cover, UV index, a weather station's outdoor illuminance (lux, in klx past 1 000) and solar radiation (W/m²), pollen and air quality (*Pollen: low*, *Air: fair*, in the colour of their level); a chip shows only when its data is there
 - The **status pill** shows the highest weather warning (*Orange warning*, the banner's included), else lightning nearby (*Lightning 6 km away*), else the condition
 - Every chip, row and reading opens the more-info dialog of its entity
@@ -208,6 +209,7 @@ show_current: false
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `entity` | string | first `weather.*` | The weather entity |
+| `providers` | list | — | Other weather entities for the same place: their provider's name shows in the header, a tap switches (see [Several forecast providers](#several-forecast-providers)) |
 | `name` | string | its name | Card title |
 | `show_header` | boolean | `true` | Show the header (title, status pill, refresh and full screen buttons); `false` with `show_current: false` leaves the sections on their own. Full card only |
 | `show_current` | boolean | `true` | Show the weather now under the header (scene, temperature, chips). Full card only |
@@ -224,9 +226,22 @@ show_current: false
 | `popup_all_sections` | boolean | `false` | The full screen also shows every section left out of `sections` (after them, in the editor's order), wherever something feeds it — a section with no data stays hidden; the wind rose reads the station's history while the full screen is open |
 | `refresh` | boolean | `true` | Refresh button that asks the integrations for fresh data (hidden on the folded mini card, unless the weather is unavailable) |
 | `zoom` | boolean | `true` | Mini card: detail button to unfold the full card |
-| `warning_entities` | list | — | Warning entities shown as a banner under the header (Meteoalarm, DWD, GeoSphere Austria, NWS alerts, Météo-France, JMA Weather); hidden when none has a warning (yellow and up) |
+| `warning_entities` | list | — | Warning entities shown as a banner under the header (Meteoalarm, DWD, GeoSphere Austria, NWS alerts, Météo-France, JMA Weather); hidden when none has a warning (yellow and up). While one does not answer (unavailable, unknown or missing), a line says so |
 | `entities` | map | detected | Overrides of the detected entities, by role (see [Supported integrations](#supported-integrations)); a role set to `false` is turned off (its detected sensor is not used, e.g. `illuminance: false` hides that chip); the editor picks `temperature`, `humidity`, `illuminance` and `irradiance` in its *Weather station* group, the other roles are YAML only. `temperature` and `humidity`: a local outdoor sensor shown in place of the weather entity's reading (both cards), never detected |
 | `language` | string | HA language | `en`, `fr`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv`, `el` or `ja` |
+
+### Several forecast providers
+
+```yaml
+type: custom:weather-plus-card
+entity: weather.home            # the one shown by default
+providers:
+  - weather.home_open_meteo
+  - entity: weather.home_met    # with a name of your own
+    name: Met.no
+```
+
+The provider's name shows under the title; a tap opens the list. The weather now and the hourly and daily forecasts then come from the entity chosen. Your local station, the warnings, the rain in the next hour, the air, the pollen and the other sensors found around `entity` stay. The choice is kept in this browser only: `entity`, the other devices and your automations are left as they are. Without a name, it is the integration's, or the entity's when two come from the same integration. Without `entity`, the first one of the list is the default. Not shown with `show_header: false`.
 
 ## Screenshots
 
@@ -237,6 +252,7 @@ show_current: false
 | Night | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/night.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/night-dark.png" alt="" width="315"> |
 | Wind rose from a weather station | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/wind.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/wind-dark.png" alt="" width="315"> |
 | Sections on their own | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/standalone.png" alt="" width="600"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/standalone-dark.png" alt="" width="600"> |
+| Forecast providers, the list open | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/providers.png" alt="" width="374"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/providers-dark.png" alt="" width="374"> |
 | Moon from Lunar Phase | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/lunar-phase.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/lunar-phase-dark.png" alt="" width="315"> |
 | Full screen | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup.png" alt="" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-dark.png" alt="" width="700"> |
 | Full screen, phone | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-phone.png" alt="" width="241"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-phone-dark.png" alt="" width="241"> |

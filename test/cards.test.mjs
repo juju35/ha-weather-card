@@ -1615,6 +1615,34 @@ test("warning banner: Meteoalarm, DWD and NWS warnings with their level and titl
   assert.equal(el.events.at(-1).detail.entityId, "binary_sensor.meteoalarm");
 });
 
+test("warning banner: a source that does not answer is told, not taken for a warning lifted (#114)", () => {
+  const away = (over) => makeHass("en", { ...WARN, ...over });
+  const gone = { state: "unavailable" };
+  const note = /class="warnings-away" data-more="([^"]+)"[\s\S]*?<span>([^<]*)<\/span>/;
+  const one = { warning_entities: ["binary_sensor.meteoalarm"] };
+  assert.doesNotMatch(html(card(one, away({}))), note);
+  // The only source: the warning is not kept, the doubt is told, and nothing says there is no warning.
+  const all = html(card(one, away({ "binary_sensor.meteoalarm": gone })));
+  assert.deepEqual(all.match(note)?.slice(1), ["binary_sensor.meteoalarm", "Warnings temporarily unavailable"]);
+  assert.doesNotMatch(all, /Orange Wind Warning|No weather warning/);
+  // One of three: the warnings of the others stay.
+  const part = html(card({ warning_entities: WARN_IDS }, away({ "binary_sensor.meteoalarm": gone })));
+  assert.equal(part.match(note)?.[2], "Warnings only partly available");
+  assert.match(part, /class="warning lvl4"/);
+  // Unknown, or missing (a typo, an integration still starting), in the mini card too.
+  for (const c of [{ warning_entities: ["sensor.nowhere"] }, { entities: { alert: "sensor.nowhere" } }]) {
+    assert.match(html(mount(lib, "weather-plus-mini-card", c, away({}))), note);
+  }
+  // It answers again, with nothing in force: as usual.
+  assert.doesNotMatch(html(card(one, away({ "binary_sensor.meteoalarm": { state: "off" } }))), note);
+});
+
+test("alerts section: the detected warning sensor away has its chip, without a line under the header (#114)", () => {
+  const out = html(card({ sections: ["alerts"] }, makeHass("en", { "sensor.75_weather_alert": { state: "unavailable" } })));
+  assert.match(out, /class="chip "[^>]*data-more="sensor\.75_weather_alert"[\s\S]*?Warnings temporarily unavailable/);
+  assert.doesNotMatch(out, /class="warnings-away"/);
+});
+
 test("warning banner: hidden without warnings; Météo-France phenomena named in the card's language", () => {
   const quiet = makeHass("en", {
     "binary_sensor.meteoalarm": { state: "off" },

@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Brīdinājums par sausu gaisu",
   ph_title_frost: "Brīdinājums par salnu",
   no_alert: "Nav laikapstākļu brīdinājumu",
+  warnings_away: "Brīdinājumi īslaicīgi nav pieejami",
+  warnings_partly_away: "Brīdinājumi pieejami tikai daļēji",
   drought: "Sausums: {v}",
   fire_near: "Ugunsgrēks {d} attālumā",
   fires: "Ugunsgrēki: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Pilnekrāns",
   popup_close: "Aizvērt",
   refresh: "Atsvaidzināt",
+  provider: "Prognozes avots",
   refreshing: "Atsvaidzina…",
   zoom_out: "Atpakaļ uz kompakto skatu",
   today: "Šodien",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "W/m² sensors; tukšs: atrod automātiski",
   ed_warning_entities: "Brīdinājumu josla",
   ed_warning_entities_helper: "Meteoalarm, DWD, GeoSphere Austria, NWS vai Météo-France brīdinājumu vienības, rādītas kā josla zem galvenes, ja ir brīdinājums",
+  ed_providers: "Citi prognožu avoti",
+  ed_providers_helper: "Laikapstākļu entītijas tai pašai vietai: lai mainītu, pieskarieties avota nosaukumam galvenē, tikai šajā ierīcē",
 };

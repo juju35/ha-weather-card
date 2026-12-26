@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Aviso por aire seco",
   ph_title_frost: "Aviso por heladas",
   no_alert: "Sin avisos meteorológicos",
+  warnings_away: "Avisos no disponibles por el momento",
+  warnings_partly_away: "Avisos disponibles solo en parte",
   drought: "Sequía: {v}",
   fire_near: "Incendio a {d}",
   fires: "Incendios: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Pantalla completa",
   popup_close: "Cerrar",
   refresh: "Actualizar",
+  provider: "Proveedor de previsiones",
   refreshing: "Actualizando…",
   zoom_out: "Volver a la vista compacta",
   today: "Hoy",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Un sensor en W/m²; vacío: detectado automáticamente",
   ed_warning_entities: "Banda de avisos",
   ed_warning_entities_helper: "Entidades de avisos de Meteoalarm, DWD, GeoSphere Austria, NWS o Météo-France, mostradas como banda bajo el encabezado cuando hay un aviso",
+  ed_providers: "Otros proveedores de previsiones",
+  ed_providers_helper: "Entidades meteorológicas del mismo lugar: toca el nombre del proveedor en la cabecera para cambiar, solo en este dispositivo",
 };

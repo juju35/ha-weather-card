@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Warnung vor trockener Luft",
   ph_title_frost: "Frostwarnung",
   no_alert: "Keine Wetterwarnung",
+  warnings_away: "Warnungen vorübergehend nicht verfügbar",
+  warnings_partly_away: "Warnungen nur teilweise verfügbar",
   drought: "Trockenheit: {v}",
   fire_near: "Waldbrand in {d} Entfernung",
   fires: "Waldbrände: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Vollbild",
   popup_close: "Schließen",
   refresh: "Aktualisieren",
+  provider: "Vorhersageanbieter",
   refreshing: "Wird aktualisiert…",
   zoom_out: "Zurück zur kompakten Ansicht",
   today: "Heute",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Ein W/m²-Sensor; leer: automatisch erkannt",
   ed_warning_entities: "Warnbanner",
   ed_warning_entities_helper: "Warn-Entitäten von Meteoalarm, DWD, GeoSphere Austria, NWS oder Météo-France, als Banner unter der Kopfzeile, solange eine Warnung besteht",
+  ed_providers: "Weitere Vorhersageanbieter",
+  ed_providers_helper: "Wetter-Entitäten für denselben Ort: zum Wechseln auf den Namen des Anbieters im Kopf tippen, nur auf diesem Gerät",
 };

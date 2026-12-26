@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Προειδοποίηση για ξηρό αέρα",
   ph_title_frost: "Προειδοποίηση για παγετό",
   no_alert: "Καμία προειδοποίηση καιρού",
+  warnings_away: "Οι προειδοποιήσεις δεν είναι προσωρινά διαθέσιμες",
+  warnings_partly_away: "Οι προειδοποιήσεις είναι μόνο εν μέρει διαθέσιμες",
   drought: "Λειψυδρία: {v}",
   fire_near: "Πυρκαγιά σε {d}",
   fires: "Πυρκαγιές: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Πλήρης οθόνη",
   popup_close: "Κλείσιμο",
   refresh: "Ανανέωση",
+  provider: "Πάροχος προγνώσεων",
   refreshing: "Ανανέωση…",
   zoom_out: "Επιστροφή στη συμπαγή προβολή",
   today: "Σήμερα",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Αισθητήρας W/m²· κενό: εντοπίζεται αυτόματα",
   ed_warning_entities: "Λωρίδα προειδοποιήσεων",
   ed_warning_entities_helper: "Οντότητες προειδοποιήσεων Meteoalarm, DWD, GeoSphere Austria, NWS ή Météo-France, εμφανίζονται ως λωρίδα κάτω από την κεφαλίδα όταν υπάρχει προειδοποίηση",
+  ed_providers: "Άλλοι πάροχοι προγνώσεων",
+  ed_providers_helper: "Οντότητες καιρού για το ίδιο μέρος: πατήστε το όνομα του παρόχου στην κεφαλίδα για αλλαγή, μόνο σε αυτή τη συσκευή",
 };

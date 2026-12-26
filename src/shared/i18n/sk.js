@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Výstraha pred suchým vzduchom",
   ph_title_frost: "Výstraha pred prízemným mrazom",
   no_alert: "Žiadna meteorologická výstraha",
+  warnings_away: "Výstrahy sú dočasne nedostupné",
+  warnings_partly_away: "Výstrahy sú dostupné len čiastočne",
   drought: "Sucho: {v}",
   fire_near: "Požiar vo vzdialenosti {d}",
   fires: "Požiare: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Celá obrazovka",
   popup_close: "Zavrieť",
   refresh: "Obnoviť",
+  provider: "Zdroj predpovede",
   refreshing: "Obnovuje sa…",
   zoom_out: "Späť na kompaktné zobrazenie",
   today: "Dnes",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Senzor vo W/m²; prázdne: zistí sa automaticky",
   ed_warning_entities: "Pás výstrah",
   ed_warning_entities_helper: "Entity výstrah Meteoalarm, DWD, GeoSphere Austria, NWS alebo Météo-France, zobrazené ako pás pod hlavičkou, keď platí výstraha",
+  ed_providers: "Ďalšie zdroje predpovede",
+  ed_providers_helper: "Entity počasia pre to isté miesto: zdroj zmeníte ťuknutím na jeho názov v hlavičke, len na tomto zariadení",
 };

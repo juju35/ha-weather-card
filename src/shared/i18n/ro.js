@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Avertizare de aer uscat",
   ph_title_frost: "Avertizare de îngheț",
   no_alert: "Nicio avertizare meteo",
+  warnings_away: "Avertizări indisponibile momentan",
+  warnings_partly_away: "Avertizări disponibile doar parțial",
   drought: "Secetă: {v}",
   fire_near: "Incendiu la {d}",
   fires: "Incendii: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Ecran complet",
   popup_close: "Închide",
   refresh: "Reîmprospătează",
+  provider: "Furnizor de prognoze",
   refreshing: "Se reîmprospătează…",
   zoom_out: "Înapoi la vizualizarea compactă",
   today: "Azi",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Un senzor în W/m²; gol: detectat automat",
   ed_warning_entities: "Banner de avertizări",
   ed_warning_entities_helper: "Entități de avertizare Meteoalarm, DWD, GeoSphere Austria, NWS sau Météo-France, afișate ca banner sub antet când există o avertizare",
+  ed_providers: "Alți furnizori de prognoze",
+  ed_providers_helper: "Entități meteo pentru același loc: atingeți numele furnizorului din antet pentru a-l schimba, doar pe acest dispozitiv",
 };

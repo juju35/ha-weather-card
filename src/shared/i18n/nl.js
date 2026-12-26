@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Waarschuwing voor droge lucht",
   ph_title_frost: "Waarschuwing voor vorst",
   no_alert: "Geen weerwaarschuwing",
+  warnings_away: "Waarschuwingen tijdelijk niet beschikbaar",
+  warnings_partly_away: "Waarschuwingen slechts deels beschikbaar",
   drought: "Droogte: {v}",
   fire_near: "Natuurbrand op {d}",
   fires: "Natuurbranden: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Volledig scherm",
   popup_close: "Sluiten",
   refresh: "Vernieuwen",
+  provider: "Weersvoorspellingsbron",
   refreshing: "Vernieuwen…",
   zoom_out: "Terug naar de compacte weergave",
   today: "Vandaag",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Een W/m²-sensor; leeg: automatisch gevonden",
   ed_warning_entities: "Waarschuwingsbanner",
   ed_warning_entities_helper: "Waarschuwingsentiteiten van Meteoalarm, DWD, GeoSphere Austria, NWS of Météo-France, als banner onder de kop zolang er een waarschuwing is",
+  ed_providers: "Andere weersvoorspellingsbronnen",
+  ed_providers_helper: "Weerentiteiten voor dezelfde plaats: tik op de naam van de bron in de kop om te wisselen, alleen op dit apparaat",
 };

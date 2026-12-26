@@ -151,6 +151,8 @@ export default {
   ph_title_dry_air: "Dry air warning",
   ph_title_frost: "Frost warning",
   no_alert: "No weather warning",
+  warnings_away: "Warnings temporarily unavailable",
+  warnings_partly_away: "Warnings only partly available",
   drought: "Drought: {v}",
   fire_near: "Wildfire {d} away",
   fires: "Wildfires: {n}",
@@ -214,6 +216,7 @@ export default {
   popup_open: "Full screen",
   popup_close: "Close",
   refresh: "Refresh",
+  provider: "Forecast provider",
   refreshing: "Refreshing…",
   zoom_out: "Back to the compact view",
   today: "Today",
@@ -276,4 +279,6 @@ export default {
   ed_irradiance_helper: "A W/m² sensor; detected when empty",
   ed_warning_entities: "Warning banner",
   ed_warning_entities_helper: "Meteoalarm, DWD, GeoSphere Austria, NWS or Météo-France warning entities, shown as a banner under the header when there is a warning",
+  ed_providers: "Other forecast providers",
+  ed_providers_helper: "Weather entities for the same place: tap the provider's name in the header to switch, on this device only",
 };

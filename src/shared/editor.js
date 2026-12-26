@@ -56,6 +56,8 @@ export class WxCardEditor extends HTMLElement {
   _schema(lang) {
     return [
       { name: "entity", selector: { entity: { domain: "weather" } } },
+      // Providers named in YAML ({ entity, name }) are not the picker's to rewrite
+      ...([].concat(this._config.providers || []).every((p) => typeof p === "string") ? [{ name: "providers", selector: { entity: { multiple: true, domain: "weather" } } }] : []),
       { name: "name", selector: { text: {} } },
       {
         name: "sections",

@@ -148,6 +148,8 @@ export default {
   ph_title_dry_air: "Opozorilo pred suhim zrakom",
   ph_title_frost: "Opozorilo pred pozebo",
   no_alert: "Ni vremenskih opozoril",
+  warnings_away: "Opozorila začasno niso na voljo",
+  warnings_partly_away: "Opozorila so le delno na voljo",
   drought: "Suša: {v}",
   fire_near: "Požar na razdalji {d}",
   fires: "Požari: {n}",
@@ -208,6 +210,7 @@ export default {
   popup_open: "Celozaslonski način",
   popup_close: "Zapri",
   refresh: "Osveži",
+  provider: "Vir napovedi",
   refreshing: "Osveževanje…",
   zoom_out: "Nazaj na strnjen pogled",
   today: "Danes",
@@ -269,4 +272,6 @@ export default {
   ed_irradiance_helper: "Senzor v W/m²; prazno: samodejno zaznano",
   ed_warning_entities: "Pasica opozoril",
   ed_warning_entities_helper: "Entitete opozoril Meteoalarm, DWD, GeoSphere Austria, NWS ali Météo-France, prikazane kot pasica pod glavo, ko velja opozorilo",
+  ed_providers: "Drugi viri napovedi",
+  ed_providers_helper: "Vremenske entitete za isti kraj: za zamenjavo tapnite ime vira v glavi, samo na tej napravi",
 };
