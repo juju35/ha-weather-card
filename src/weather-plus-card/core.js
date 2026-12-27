@@ -1566,8 +1566,19 @@ export class WeatherPlusCard extends WxElement {
     this._popup.classList.toggle("solid", !!color && !/^rgba|\/|transparent/.test(color));
   }
 
-  // The status pill's place on the card's header and on the detail's (see wxPlacePill).
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  // The status pill's place on the card's header and on the detail's (see wxPlacePill).
+  _measurePill() {
     if (typeof getComputedStyle !== "function") return;
     for (const root of [this.shadowRoot, this._popup?.shadowRoot]) {
       for (const row of root?.querySelectorAll?.(".trow") || []) {
