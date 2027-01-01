@@ -311,7 +311,7 @@ export const WX_STYLES = `${WX_SCENE_STYLES}
   @keyframes wx-slide { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
   @keyframes wx-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
   /* animations: false stops everything but the busy refresh icon, the only sign that a refresh is under way. */
-  ha-card.still *:not(.refresh > ha-icon), ha-card.still *::before { animation: none !important; }
+  ha-card.still *:not(.refresh > ha-icon), ha-card.still *::before { animation: none !important; transition: none !important; }
   @media (prefers-reduced-motion: reduce) { ha-card * { animation: none !important; transition: none !important; } }
   /* Off-screen or in a hidden tab ([paused], set by the card), the animations stop where they are. */
   :host([paused]) ha-card *, :host([paused]) ha-card *::before { animation-play-state: paused !important; }

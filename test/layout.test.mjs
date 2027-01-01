@@ -256,11 +256,13 @@ test("full screen detail: the page behind is blurred only when the theme lets it
       return blur.display === "none" ? "none" : blur.backdropFilter;
     }, color);
   assert.equal(await filter(), "none", "opaque theme, on opening");
+  // animations: false opens the detail at once; the fade below is the one of the cards that move.
+  assert.equal(await page.evaluate(() => document.querySelector(".weather-plus-popup").shadowRoot.getAnimations().length), 0, "animations: false");
   // The opacity of the blur `ms` after the opening, with a translucent theme.
   const at = (ms) =>
     page.evaluate((ms) => {
       const popup = document.querySelector(".weather-plus-popup");
-      popup.classList.remove("solid");
+      popup.classList.remove("solid", "still");
       const blur = popup.shadowRoot.querySelector(".blur");
       for (const a of blur.getAnimations()) {
         a.pause();

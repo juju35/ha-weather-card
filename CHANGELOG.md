@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.23.2 - 2027-01-01
+
+### Fixes
+- **`animations: false`** stops the transitions too, and the opening of the full screen. Only the refresh icon still turns while a refresh is under way.
 
 ### Performance
 - The JavaScript files of the release are minified: they are about a quarter smaller, so dashboards download and read them faster. Nothing else changes.
