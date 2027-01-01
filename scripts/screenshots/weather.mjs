@@ -79,6 +79,19 @@ const lunar = (now) => ({
   },
 });
 
+const hoursOf = (now, temps, rain) =>
+  temps.map((temperature, i) => ({ datetime: new Date(new Date(now).setMinutes(0, 0, 0) + i * 3600000).toISOString(), temperature, ...rain(i) })).filter((x) => x.temperature != null);
+export const compareCards = (lang, extra = {}) => {
+  const hass = mockHass(lang, { "weather.paris_open_meteo": { state: "rainy", temperature: 15, temperature_unit: "°C", precipitation_unit: "mm", supported_features: 3 } }, DAY);
+  const wave = (i, top) => Math.round(top + 4 * Math.cos(((i - 1) * Math.PI) / 12) - 3);
+  hass.hourlyOf = {
+    "weather.paris": hoursOf(DAY, Array.from({ length: 48 }, (_, i) => wave(i, 17)), (i) => ({ precipitation: [0, 0, 0.4, 1.2, 2.6, 0.8][i] ?? 0 })),
+    "weather.paris_open_meteo": hoursOf(DAY, Array.from({ length: 48 }, (_, i) => (i === 3 ? null : wave(i, 15))), (i) => ({ precipitation_probability: [10, 25, 55, 0, 80, 60, 30][i] ?? 5 })),
+  };
+  const providers = [{ entity: "weather.paris", name: "Météo-France" }, { entity: "weather.paris_open_meteo", name: "Open-Meteo" }];
+  return { cards: [{ tag: "weather-plus-card", config: { ...config, sections: ["hourly"], providers, ...extra }, hass, open: ['[data-action="providers"]', '[data-action="compare"]'] }] };
+};
+
 // Every section, the wind rose (off by default) included: the full card, the unfolded mini card and the full screen.
 const ALL = { sections: ["alerts", "rain", "hourly", "daily", "wind", "air", "uv", "pollen", "sun", "moon"] };
 
@@ -95,6 +108,8 @@ const SETUPS = {
   providers: (lang) => ({
     cards: card("weather-plus-card", { sections: ["hourly"], providers: [{ entity: "weather.paris", name: "Météo-France" }, { entity: "weather.paris_open_meteo", name: "Open-Meteo" }] })(lang).cards.map((c) => ({ ...c, open: '[data-action="providers"]' })),
   }),
+  // The providers hour by hour: amounts from one, chances alone from another, and an hour it says nothing about
+  compare: (lang) => compareCards(lang),
   // The mini card expanded with its top right button: the full card, at the full card's width.
   "mini-zoom": (lang) => ({ cards: card("weather-plus-mini-card", ALL)(lang).cards.map((c) => ({ ...c, open: '[data-action="zoom"]' })) }),
   storm: card("weather-plus-card", { sections: ["alerts", "rain", "hourly"] }, STORM),
@@ -105,7 +120,7 @@ const SETUPS = {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   await shoot({
-    shots: [...pair("card"), ...pair("mini", { width: 380 }), ...pair("mini-zoom"), ...pair("storm"), ...pair("night", { now: NIGHT }), ...pair("conditions", { width: 640 }), ...pair("lunar-phase", { now: NIGHT }), ...pair("wind"), ...pair("providers"), ...pair("standalone", { width: 760 })],
+    shots: [...pair("card"), ...pair("mini", { width: 380 }), ...pair("mini-zoom"), ...pair("storm"), ...pair("night", { now: NIGHT }), ...pair("conditions", { width: 640 }), ...pair("lunar-phase", { now: NIGHT }), ...pair("wind"), ...pair("providers"), ...pair("compare"), ...pair("standalone", { width: 760 })],
     setup: (s, lang) => SETUPS[s.file.replace(/-dark$/, "")](lang),
   });
 

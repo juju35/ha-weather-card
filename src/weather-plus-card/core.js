@@ -153,6 +153,7 @@ export class WeatherPlusCard extends WxElement {
     this._sig = null;
     this._ent = null;
     this._picked = undefined;
+    if (this._cmpOpen) this._openCompare(false);
     this._update();
   }
 
@@ -166,6 +167,7 @@ export class WeatherPlusCard extends WxElement {
     const gone = () => this._ent && (this._entPresent || []).some((id) => !(id in hass.states));
     if (!prev || prev.entities !== hass.entities || wxStatesCount(prev.states) !== wxStatesCount(hass.states) || gone()) this._ent = null;
     this._subscribe();
+    if (this._cmpOpen) this._followCompare();
     this._update();
   }
 
@@ -205,6 +207,7 @@ export class WeatherPlusCard extends WxElement {
     }
     this._unwatchVisibility();
     this._openProviders(false);
+    this._openCompare(false);
     this._unsubscribe();
     // The masonry view detaches every card and attaches it again when its column count changes (a phone turned to
     // landscape, a resized window): the full screen detail only closes if the card does not come back.
@@ -285,18 +288,86 @@ export class WeatherPlusCard extends WxElement {
   }
 
   _providerMenu() {
+    if (this._cmpOpen) return this._compareView();
     if (!this._provOpen) return "";
     const id = this._weatherId();
     const rows = this._providers().map(
       (p) =>
         `<button class="provider" data-action="provider" data-id="${wxEsc(p.id)}" aria-pressed="${p.id === id}"><span>${wxEsc(p.name)}</span>${p.id === id ? '<ha-icon icon="mdi:check"></ha-icon>' : ""}</button>`,
     );
+    rows.push(`<button class="provider cmp-open" data-action="compare"><span>${wxEsc(this._t("compare"))}</span><ha-icon icon="mdi:table-large"></ha-icon></button>`);
     return `<div class="providers" role="group" aria-label="${wxEsc(this._t("provider"))}">${rows.join("")}</div>`;
+  }
+
+  // ── The providers hour by hour, in place of their list (#123) ──
+  // Their hourly forecasts are followed only while it is open; the provider chosen and the sections stay as they are.
+  _compareView() {
+    const now = Date.now();
+    const tf = wxTimeOpts(this._hass);
+    const count = this._cmpHours || WX_COMPARE_HOURS[0];
+    const hours = wxCompareHours(now, count, tf.timeZone);
+    const unitsOf = (id) => ({ temp: this._hass.states[id]?.attributes.temperature_unit || "", rain: this._hass.states[id]?.attributes.precipitation_unit || "mm" });
+    const list = this._providers();
+    const units = unitsOf(this._weatherId());
+    const rows = list.map(({ id, name }) => {
+      const st = this._hass.states[id];
+      const fc = this._cmpFc?.[id];
+      if (wxUnavailable(st)) return { name, state: "off" };
+      if (!((st.attributes.supported_features || 0) & WX_FC_HOURLY)) return { name, state: "none" };
+      if (!fc) return { name, state: "wait" };
+      return { name, state: fc.length ? "ok" : "none", ...wxCompareCells(fc, hours, unitsOf(id), units) };
+    });
+    return wxCompareHtml(this, { rows, hours, count, units, fmt: this._fmtLang(), lang: this._fmtLang(), tf });
+  }
+
+  _openCompare(on) {
+    if (!!this._cmpOpen === on) return;
+    this._cmpOpen = on;
+    this._onCmpKey ??= (ev) => {
+      if (ev.key !== "Escape") return;
+      ev.stopPropagation();
+      this._openCompare(false);
+      this._focusProvider();
+    };
+    window[on ? "addEventListener" : "removeEventListener"]("keydown", this._onCmpKey, true);
+    this._followCompare();
+    this._sig = null;
+    this._update();
+  }
+
+  // One subscription for each provider able to give its hours, for as long as the comparison is open.
+  _followCompare() {
+    const ids = this._cmpOpen && this._hass?.connection?.subscribeMessage && this.isConnected !== false ? this._providers().map((p) => p.id).filter((id) => (this._hass.states[id]?.attributes.supported_features || 0) & WX_FC_HOURLY) : [];
+    const key = ids.join();
+    if (key === (this._cmpKey || "")) return;
+    this._cmpKey = key;
+    for (const p of this._cmpSubs || []) p.then((u) => typeof u === "function" && u()).catch(() => {});
+    const fc = {};
+    this._cmpFc = fc;
+    this._cmpSubs = ids.map((id) =>
+      Promise.resolve(
+        this._hass.connection.subscribeMessage(
+          (ev) => {
+            if (this._cmpFc !== fc) return;
+            fc[id] = ev?.forecast || [];
+            this._cmpv = (this._cmpv || 0) + 1;
+            this._update();
+          },
+          { type: "weather/subscribe_forecast", forecast_type: "hourly", entity_id: id },
+        ),
+      ).catch(() => {
+        if (this._cmpFc !== fc) return;
+        fc[id] = [];
+        this._cmpv = (this._cmpv || 0) + 1;
+        this._update();
+      }),
+    );
   }
 
   // Open: a click elsewhere on the page or Escape closes it.
   _openProviders(on) {
     if (!!this._provOpen === on) return;
+    if (on) this._openCompare(false);
     this._provOpen = on;
     this._provWatch ??= wxWatchOutside(
       (ev) => {
@@ -612,7 +683,7 @@ export class WeatherPlusCard extends WxElement {
     const rain = this._rainModel(ent);
     const rainSig = rain && [rain.raining, rain.next != null];
     const windSig = ent.currentWind && this._windNow(ent, ent.currentWind);
-    const sig = JSON.stringify([this._fmtLang(), this._providers(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, windSig, states]);
+    const sig = JSON.stringify([this._fmtLang(), this._providers(), wxTimeOpts(hass), this._zoomed, !!this._popup, !!hass.themes?.darkMode, this._fcv, this._cmpOpen && [this._cmpHours, this._cmpv, this._providers().map((p) => hass.states[p.id]?.state === "unavailable")], Math.floor(Date.now() / 3600000), rainSig, lightSig, localSig, windSig, states]);
     if (sig === this._sig) {
       this._patchSun(this._sunModel(ent));
       this._patchRain(rain);
@@ -1609,7 +1680,7 @@ export class WeatherPlusCard extends WxElement {
     if (ev.detail === 0) this._byPointer = false;
     const el = ev.composedPath().find((n) => n.dataset && (n.dataset.action || n.dataset.more));
     // A click elsewhere on the card closes the list of providers, and does nothing else
-    if (this._provOpen && !["providers", "provider"].includes(el?.dataset.action)) {
+    if (this._provOpen && !["providers", "provider", "compare"].includes(el?.dataset.action)) {
       this._openProviders(false);
       return;
     }
@@ -1628,6 +1699,22 @@ export class WeatherPlusCard extends WxElement {
     }
     if (el.dataset.action === "provider") {
       this._pickProvider(el.dataset.id);
+      if (ev.detail === 0) this._focusProvider();
+      return;
+    }
+    if (el.dataset.action === "compare") {
+      this._openProviders(false);
+      this._openCompare(true);
+      if (ev.detail === 0) (this._popup?.shadowRoot || this.shadowRoot).querySelector?.(".cmp-x")?.focus?.({ preventScroll: true });
+      return;
+    }
+    if (el.dataset.action === "compare-hours") {
+      this._cmpHours = Number(el.dataset.hours);
+      this._update();
+      return;
+    }
+    if (el.dataset.action === "compare-close") {
+      this._openCompare(false);
       if (ev.detail === 0) this._focusProvider();
       return;
     }

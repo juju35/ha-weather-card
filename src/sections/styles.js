@@ -60,6 +60,40 @@ export const WX_STYLES = `${WX_SCENE_STYLES}
   .provider span { min-width: 0; overflow-wrap: anywhere; }
   .provider ha-icon { --mdc-icon-size: 18px; flex: none; color: var(--primary-color, #03a9f4); }
   .provider[aria-pressed="true"] { font-weight: 500; }
+  /* The providers hour by hour: the names stay while the hours scroll under them. */
+  .compare { border: 1px solid var(--divider-color, rgba(127,127,127,.25)); border-radius: 10px; overflow: hidden; font-size: 12px; color: var(--primary-text-color); }
+  ha-card.mini .compare { margin: 10px 0 0; }
+  .cmp-head { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; }
+  .cmp-title { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-h, .cmp-x { all: unset; box-sizing: border-box; flex: none; cursor: pointer; height: 32px; display: grid; place-items: center; border-radius: 16px; color: var(--secondary-text-color); }
+  .cmp-h { padding: 0 10px; border: 1px solid transparent; }
+  .cmp-h[aria-pressed="true"] { color: var(--primary-text-color); font-weight: 500; border-color: var(--divider-color, rgba(127,127,127,.25)); }
+  .cmp-x { width: 32px; }
+  .cmp-x ha-icon { --mdc-icon-size: 18px; }
+  .cmp-h:hover, .cmp-x:hover { background: color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
+  .cmp-h:focus-visible, .cmp-x:focus-visible, .cmp-scroll:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: -2px; }
+  .cmp-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .compare table { border-collapse: separate; border-spacing: 0; }
+  .compare th, .compare td { padding: 0; font-weight: 400; text-align: center; }
+  .cmp-n { position: sticky; left: 0; z-index: 1; box-sizing: border-box; width: 104px; min-width: 104px; max-width: 104px; background: linear-gradient(var(--card-background-color, #fff), var(--card-background-color, #fff)), var(--primary-background-color, #fafafa);
+           border-right: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+  .compare th.cmp-n { text-align: left; padding: 6px 6px 6px 12px; font-weight: 500; overflow-wrap: anywhere; }
+  .cmp-n small { display: block; font-size: 10px; font-weight: 400; color: var(--secondary-text-color); }
+  .compare .cmp-d { text-align: left; color: var(--secondary-text-color); font-size: 11px; }
+  .cmp-d span { position: sticky; left: 104px; padding: 0 8px; }
+  .compare .cmp-t { min-width: 42px; padding-bottom: 4px; font-size: 11px; color: var(--secondary-text-color); white-space: nowrap; }
+  .compare tbody :is(th, td) { border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+  .compare .day { border-left: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+  .cmp-c { min-width: 42px; height: 44px; font-variant-numeric: tabular-nums; }
+  .cmp-c b { display: block; font-size: 14px; font-weight: 500; line-height: 1.3; }
+  .cmp-key b { font-weight: 500; }
+  .cmp-mm { color: ${wxInk("#42a5f5", 60)}; font-size: 11px; font-weight: 500; }
+  .cmp-mm.dry { color: var(--secondary-text-color); font-weight: 400; }
+  .cmp-pc { display: inline-block; font-size: 10px; line-height: 14px; padding: 0 3px; border: 1px dashed var(--secondary-text-color); border-radius: 4px; color: var(--secondary-text-color); white-space: nowrap; }
+  .compare .cmp-no { text-align: left; height: 44px; color: var(--secondary-text-color); }
+  .cmp-no span { position: sticky; left: 104px; padding: 0 12px; }
+  .cmp-key { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 8px 12px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); color: var(--secondary-text-color); font-size: 11px; }
+  .cmp-key > span { display: inline-flex; align-items: center; gap: 5px; }
   .provider:hover { background: color-mix(in srgb, var(--secondary-text-color) 10%, transparent); }
   /* The pill gives way only when the title is down to its 4 characters: then it ellipsizes its text, and on the
      narrowest cards shows its dot only (see @container). */

@@ -9,6 +9,7 @@ import "./conditions.js";
 import "./scales.js";
 import "./discovery.js";
 import "./providers.js";
+import "./compare.js";
 import "./base-element.js";
 import "./mini-card.js";
 import "./editor.js";
