@@ -246,6 +246,13 @@ providers:
 
 The provider's name shows under the title; a tap opens the list. The weather now and the hourly and daily forecasts then come from the entity chosen. Your local station, the warnings, the rain in the next hour, the air, the pollen and the other sensors found around `entity` stay. The choice is kept in this browser only: `entity`, the other devices and your automations are left as they are. Without a name, it is the integration's, or the entity's when two come from the same integration. Without `entity`, the first one of the list is the default. Not shown with `show_header: false`.
 
+**Compare**, at the end of the list, lays the providers side by side over the next 24 or 48 hours: a column for each hour, a row for each provider, with its temperature and its precipitation.
+
+- The forecasts are laid on the real hours: an hour a provider says nothing about stays empty. One that only speaks every 3 hours has *3 h* under its name, and its amount is then that of the 3 hours.
+- The amount shows in mm (or inches, in the unit of the provider chosen). A provider that only gives a chance of precipitation keeps its percentage, in a dashed frame: it is never turned into an amount.
+- A provider without an hourly forecast, or unavailable, says so.
+- The forecasts are followed only while the comparison is open. Close it (the cross or Escape) and the card is as you left it, with the same provider.
+
 ## Screenshots
 
 | | Light | Dark |
@@ -256,6 +263,7 @@ The provider's name shows under the title; a tap opens the list. The weather now
 | Wind rose from a weather station | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/wind.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/wind-dark.png" alt="" width="315"> |
 | Sections on their own | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/standalone.png" alt="" width="600"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/standalone-dark.png" alt="" width="600"> |
 | Forecast providers, the list open | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/providers.png" alt="" width="374"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/providers-dark.png" alt="" width="374"> |
+| Forecast providers compared hour by hour | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/compare.png" alt="" width="374"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/compare-dark.png" alt="" width="374"> |
 | Moon from Lunar Phase | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/lunar-phase.png" alt="" width="315"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/lunar-phase-dark.png" alt="" width="315"> |
 | Full screen | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup.png" alt="" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-dark.png" alt="" width="700"> |
 | Full screen, phone | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-phone.png" alt="" width="241"> | <img src="https://raw.githubusercontent.com/juju35/ha-weather-card/main/screenshots/popup-phone-dark.png" alt="" width="241"> |

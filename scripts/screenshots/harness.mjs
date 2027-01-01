@@ -160,13 +160,13 @@ export const addCards = (page, cards, cols = 1) =>
             hass.windHistory && path.includes("wind") ? hass.windHistory : [[{ state: "1011.2" }, { state: String(hass.states["sensor.paris_pressure"]?.state ?? 1014) }]],
           connection: {
             subscribeMessage: async (cb, msg) => {
-              cb({ type: msg.forecast_type, forecast: hass.forecasts?.[msg.forecast_type] || [] });
+              cb({ type: msg.forecast_type, forecast: hass.hourlyOf?.[msg.entity_id] || hass.forecasts?.[msg.forecast_type] || [] });
               return () => {};
             },
           },
         };
         if (open) {
-          el.shadowRoot.querySelector(open).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
+          for (const sel of [open].flat()) el.shadowRoot.querySelector(sel).dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, detail: 1 }));
           // The popup focuses its close button (for the keyboard); a synthetic click is no real pointer input, so
           // Chromium would show that focus ring in the shot: blur the focused element, down through the shadow roots.
           let active = document.activeElement;

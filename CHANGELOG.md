@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0 - 2027-01-02
+
+### Features
+- **Compare the forecast providers**: at the end of the providers list, **Compare** lays them side by side over the next 24 or 48 hours, a column for each hour and a row for each provider, with the temperature and the precipitation. An hour a provider says nothing about stays empty, and a chance of precipitation stays a percentage, never mixed with the amounts. The provider chosen does not change (#123).
+
 ## 1.23.2 - 2027-01-01
 
 ### Fixes
