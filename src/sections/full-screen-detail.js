@@ -47,5 +47,6 @@ export const WX_POPUP_STYLES = `
   }
   @media (min-width: 1200px) { .popup .flow { columns: 3 340px; } }
   @keyframes wx-sheet { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  :host(.still) :is(.blur, .backdrop, .sheet) { animation: none !important; }
   @media (prefers-reduced-motion: reduce) { .blur, .backdrop, .sheet { animation: none !important; } }
 `;

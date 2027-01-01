@@ -1429,7 +1429,7 @@ export class WeatherPlusCard extends WxElement {
     if (this._popup?.isConnected) return;
     if (this._popup) this._closePopup(true);
     const host = document.createElement("div");
-    host.className = "weather-plus-popup";
+    host.className = `weather-plus-popup${this._config.animations === false ? " still" : ""}`;
     const root = host.attachShadow({ mode: "open" });
     this._watchPress(root);
     root.addEventListener("click", (ev) => {
